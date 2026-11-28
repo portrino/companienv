@@ -56,8 +56,10 @@ class RsaKeys implements Extension
         $publicKeyPath = (string)$block->getVariable($publicKeyVariableName)?->getValue();
 
         try {
-            (new Process(['openssl', 'genrsa', '-out', $fileSystem->realpath($privateKeyPath), '-aes256', '-passout', 'pass:' . $passPhrase, '4096']))->mustRun();
-            (new Process(['openssl', 'rsa', '-pubout', '-in', $fileSystem->realpath($privateKeyPath), '-out', $fileSystem->realpath($publicKeyPath), '-passin', 'pass:' . $passPhrase]))->mustRun();
+            $companion->spin('Generating the RSA key pair...', static function () use ($fileSystem, $privateKeyPath, $publicKeyPath, $passPhrase): void {
+                (new Process(['openssl', 'genrsa', '-out', $fileSystem->realpath($privateKeyPath), '-aes256', '-passout', 'pass:' . $passPhrase, '4096']))->mustRun();
+                (new Process(['openssl', 'rsa', '-pubout', '-in', $fileSystem->realpath($privateKeyPath), '-out', $fileSystem->realpath($publicKeyPath), '-passin', 'pass:' . $passPhrase]))->mustRun();
+            });
         } catch (\Symfony\Component\Process\Exception\RuntimeException $e) {
             throw new \RuntimeException('Could not have generated the RSA public/private key', $e->getCode(), $e);
         }

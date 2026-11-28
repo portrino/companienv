@@ -258,8 +258,9 @@ $application->run();
 - Values containing special characters are written in single quotes (`'it'"'"'s'` for a single quote), so they are
   stored exactly as entered.
 - The `Companienv\DotEnvEditor` classes have been removed, values are read with `symfony/dotenv` only.
-- `Companienv\IO\Interaction` has the new methods `askHidden()`, `askWithSuggestions()` and `askNumber()`, and
-  `askConfirmation()` got a `$default` and `ask()` a `$validator` parameter; custom implementations have to add them.
+- `Companienv\IO\Interaction` has the new methods `askHidden()`, `askWithSuggestions()` and `askNumber()`,
+  `askConfirmation()` got a `$default` and `ask()` a `$validator` parameter, and there is a new `spin()` method;
+  custom implementations have to add them.
 - Secrets have to be marked with the new [`secret` extension](#secret-extension) to be asked without echoing them.
 - Values can be suggested with the new [`choice` extension](#choice-extension), numbers validated with the new
   [`number` extension](#number-extension), flags asked as yes/no with the new [`boolean` extension](#boolean-extension).

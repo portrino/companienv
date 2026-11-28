@@ -69,6 +69,12 @@ class InteractionViaComposer implements Interaction
         return $this->ask($question, $default, static fn(string $answer): ?string => NumberValidator::error($answer, $min, $max));
     }
 
+    public function spin(string $message, \Closure $task): void
+    {
+        $this->writeln($message);
+        $task();
+    }
+
     public function writeln(array|string $messageOrMessages): void
     {
         $this->io->write($messageOrMessages);

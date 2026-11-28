@@ -164,6 +164,14 @@ class Companion
     }
 
     /**
+     * @param \Closure(): void $task
+     */
+    public function spin(string $message, \Closure $task): void
+    {
+        $this->interaction->spin($message, $task);
+    }
+
+    /**
      * @param string|string[] $messageOrMessages
      */
     public function writeln(array|string $messageOrMessages): void

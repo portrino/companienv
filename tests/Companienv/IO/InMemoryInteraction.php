@@ -63,6 +63,12 @@ class InMemoryInteraction implements Interaction
         return $this->ask($question, $default);
     }
 
+    public function spin(string $message, \Closure $task): void
+    {
+        $this->writeln($message);
+        $task();
+    }
+
     public function writeln(array|string $messageOrMessages): void
     {
         if (!is_array($messageOrMessages)) {

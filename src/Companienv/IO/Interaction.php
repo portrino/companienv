@@ -29,6 +29,13 @@ interface Interaction
     public function askNumber(string $question, string $default = '', ?int $min = null, ?int $max = null): string;
 
     /**
+     * Runs a longer task (e.g. generating keys) while showing the message.
+     *
+     * @param \Closure(): void $task
+     */
+    public function spin(string $message, \Closure $task): void;
+
+    /**
      * @param string|string[] $messageOrMessages
      */
     public function writeln(array|string $messageOrMessages): void;

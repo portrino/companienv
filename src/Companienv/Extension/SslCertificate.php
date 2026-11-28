@@ -60,10 +60,14 @@ class SslCertificate implements Extension
         $privateKeyPath = (string)$block->getVariable($privateKeyVariableName)?->getValue();
         $certificateKeyPath = (string)$block->getVariable($certificateVariableName)?->getValue();
 
+        $fileSystem = $companion->getFileSystem();
+
         try {
-            (new Process([
-                'openssl', 'req', '-x509', '-nodes', '-days', '3650', '-newkey', 'rsa:2048', '-keyout', $companion->getFileSystem()->realpath($privateKeyPath), '-out', $companion->getFileSystem()->realpath($certificateKeyPath), '-subj', '/C=SS/ST=SS/L=SelfSignedCity/O=SelfSignedOrg/CN=' . $domainName,
-            ]))->mustRun();
+            $companion->spin('Generating the SSL certificate...', static function () use ($fileSystem, $privateKeyPath, $certificateKeyPath, $domainName): void {
+                (new Process([
+                    'openssl', 'req', '-x509', '-nodes', '-days', '3650', '-newkey', 'rsa:2048', '-keyout', $fileSystem->realpath($privateKeyPath), '-out', $fileSystem->realpath($certificateKeyPath), '-subj', '/C=SS/ST=SS/L=SelfSignedCity/O=SelfSignedOrg/CN=' . $domainName,
+                ]))->mustRun();
+            });
         } catch (\Symfony\Component\Process\Exception\RuntimeException $e) {
             throw new \RuntimeException('Could not have generated the SSL certificate: ' . $e->getMessage(), $e->getCode(), $e);
         }

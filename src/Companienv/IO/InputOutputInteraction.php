@@ -12,6 +12,7 @@ use Symfony\Component\Console\Question\Question;
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\number;
 use function Laravel\Prompts\password;
+use function Laravel\Prompts\spin;
 use function Laravel\Prompts\suggest;
 use function Laravel\Prompts\text;
 
@@ -142,6 +143,18 @@ class InputOutputInteraction implements Interaction
     public static function suggestionList(array $suggestions): array
     {
         return array_map(static fn(string $suggestion): string => '  - ' . $suggestion, $suggestions);
+    }
+
+    public function spin(string $message, \Closure $task): void
+    {
+        if ($this->usePrompts) {
+            spin($task, $message);
+
+            return;
+        }
+
+        $this->writeln($message);
+        $task();
     }
 
     public function writeln(array|string $messageOrMessages): void
