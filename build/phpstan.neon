@@ -1,12 +1,12 @@
 includes:
-	- ../.build/vendor/phpstan/phpstan-strict-rules/rules.neon
-	- ../.build/vendor/phpstan/phpstan-deprecation-rules/rules.neon
-	- ../.build/vendor/spaze/phpstan-disallowed-calls/extension.neon
-	- ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-dangerous-calls.neon
-	- ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-execution-calls.neon
-	- ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-insecure-calls.neon
-	- ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-loose-calls.neon
-	- ../.build/vendor/tomasvotruba/type-coverage/config/extension.neon
+  - ../.build/vendor/phpstan/phpstan-strict-rules/rules.neon
+  - ../.build/vendor/phpstan/phpstan-deprecation-rules/rules.neon
+  - ../.build/vendor/spaze/phpstan-disallowed-calls/extension.neon
+  - ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-dangerous-calls.neon
+  - ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-execution-calls.neon
+  - ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-insecure-calls.neon
+  - ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-loose-calls.neon
+  - ../.build/vendor/tomasvotruba/type-coverage/config/extension.neon
 
 parameters:
   level: 8
