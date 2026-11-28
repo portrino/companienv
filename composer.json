@@ -28,6 +28,7 @@
   "require-dev": {
     "behat/behat": "^3.29",
     "composer/composer": "^2.0",
+    "dvdoug/behat-code-coverage": "^5.5",
     "ergebnis/composer-normalize": "^2.43",
     "friendsofphp/php-cs-fixer": "^3.47",
     "heyosseus/phpstan-sloppy": "^1.1",
@@ -35,6 +36,7 @@
     "phpstan/phpstan": "^2.0",
     "phpstan/phpstan-deprecation-rules": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
+    "phpunit/phpcov": "^11.0",
     "phpunit/phpunit": "^12.5",
     "rector/rector": "^2.9.2",
     "roave/security-advisories": "dev-latest",
@@ -106,7 +108,13 @@
       "@ci:test:unit",
       "@ci:test:behat"
     ],
-    "ci:test:behat": "./.build/bin/behat --strict --stop-on-failure",
+    "ci:test:behat": "./.build/bin/behat --config ./build/behat.php --strict --stop-on-failure --no-coverage",
+    "ci:test:behat:coverage": "./.build/bin/behat --config ./build/behat.php --strict --stop-on-failure --xdebug",
+    "ci:test:coverage": [
+      "@ci:test:unit:coverage --coverage-php ./.build/coverage/phpunit.cov",
+      "@ci:test:behat:coverage",
+      "./.build/bin/phpcov merge --text php://stdout ./.build/coverage"
+    ],
     "ci:test:unit": "@ci:test:unit:coverage --no-coverage",
     "ci:test:unit:coverage": "./.build/bin/phpunit -c ./build/phpunit.xml",
     "fix:php": [
