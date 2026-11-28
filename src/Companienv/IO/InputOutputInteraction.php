@@ -83,7 +83,9 @@ class InputOutputInteraction implements Interaction
             return $answer !== '' ? $answer : $default;
         }
 
-        $this->writeln(self::suggestionList($suggestions));
+        if ($this->input->isInteractive()) {
+            $this->writeln(self::suggestionList($suggestions));
+        }
         $answer = (new QuestionHelper())->ask($this->input, $this->output, (new Question($question, $default))->setAutocompleterValues($suggestions));
 
         return (string)$answer;

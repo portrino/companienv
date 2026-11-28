@@ -42,7 +42,19 @@ final class InputOutputInteractionTest extends TestCase
         self::assertStringContainsString("  - Production\n  - Development/Local\n", $output->fetch());
     }
 
-    private function interaction(string $keystrokes, BufferedOutput $output = new BufferedOutput()): InputOutputInteraction
+    public function testReturnsTheDefaultsWithoutListingSuggestionsWhenNotInteractive(): void
+    {
+        $output = new BufferedOutput();
+        $interaction = $this->interaction('', $output, false);
+
+        self::assertTrue($interaction->askConfirmation("Let's fix this? (y) "));
+        self::assertSame('root', $interaction->ask('DB_USER ? (root) ', 'root'));
+        self::assertSame('', $interaction->askHidden('DB_PASSWORD ? (changeme) '));
+        self::assertSame('Production', $interaction->askWithSuggestions('CONTEXT ? (Production) ', ['Production', 'Development/Local'], 'Production'));
+        self::assertStringNotContainsString('Development/Local', $output->fetch());
+    }
+
+    private function interaction(string $keystrokes, BufferedOutput $output = new BufferedOutput(), bool $interactive = true): InputOutputInteraction
     {
         $stream = fopen('php://memory', 'r+');
         self::assertIsResource($stream);
@@ -50,6 +62,7 @@ final class InputOutputInteractionTest extends TestCase
         rewind($stream);
         $input = new ArrayInput([]);
         $input->setStream($stream);
+        $input->setInteractive($interactive);
 
         return new InputOutputInteraction($input, $output, false);
     }
