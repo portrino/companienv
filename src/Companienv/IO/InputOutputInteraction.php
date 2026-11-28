@@ -10,6 +10,8 @@ use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Question\Question;
 
 use function Laravel\Prompts\confirm;
+use function Laravel\Prompts\intro;
+use function Laravel\Prompts\note;
 use function Laravel\Prompts\number;
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\spin;
@@ -143,6 +145,36 @@ class InputOutputInteraction implements Interaction
     public static function suggestionList(array $suggestions): array
     {
         return array_map(static fn(string $suggestion): string => '  - ' . $suggestion, $suggestions);
+    }
+
+    public function section(string $title, string $description): void
+    {
+        if (!$this->usePrompts) {
+            $this->writeln(self::sectionLines($title, $description));
+
+            return;
+        }
+
+        if ($title !== '') {
+            intro($title);
+        }
+        if ($description !== '') {
+            note($description);
+        }
+    }
+
+    /**
+     * The plain-text section used without laravel/prompts.
+     *
+     * @return list<string>
+     */
+    public static function sectionLines(string $title, string $description): array
+    {
+        return [
+            ...($title !== '' ? ['', '<info>' . $title . '</info>'] : []),
+            ...($description !== '' ? [$description] : []),
+            '',
+        ];
     }
 
     public function spin(string $message, \Closure $task): void

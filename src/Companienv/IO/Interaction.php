@@ -29,6 +29,11 @@ interface Interaction
     public function askNumber(string $question, string $default = '', ?int $min = null, ?int $max = null): string;
 
     /**
+     * Introduces a block of variables; both title and description may be empty.
+     */
+    public function section(string $title, string $description): void;
+
+    /**
      * Runs a longer task (e.g. generating keys) while showing the message.
      *
      * @param \Closure(): void $task

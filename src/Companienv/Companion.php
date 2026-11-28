@@ -70,18 +70,7 @@ class Companion
             return;
         }
 
-        if ($block->getTitle() !== '') {
-            $this->interaction->writeln([
-                '',
-                '<info>' . $progress . $block->getTitle() . '</info>',
-            ]);
-        }
-
-        if ($block->getDescription() !== '') {
-            $this->interaction->writeln($block->getDescription());
-        }
-
-        $this->interaction->writeln('');
+        $this->interaction->section($block->getTitle() !== '' ? $progress . $block->getTitle() : '', $block->getDescription());
 
         foreach ($block->getVariables() as $variable) {
             if (isset($missingVariables[$variable->getName()])) {

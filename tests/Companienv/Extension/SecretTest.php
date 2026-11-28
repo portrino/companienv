@@ -113,6 +113,8 @@ final class SecretTest extends TestCase
                 return $default;
             }
 
+            public function section(string $title, string $description): void {}
+
             public function spin(string $message, \Closure $task): void
             {
                 $task();
