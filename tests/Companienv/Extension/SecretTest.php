@@ -23,7 +23,7 @@ final class SecretTest extends TestCase
 
     protected function tearDown(): void
     {
-        array_map('unlink', array_filter([$this->directory . '/.env.dist', $this->directory . '/.env'], 'is_file'));
+        array_map(unlink(...), array_filter([$this->directory . '/.env.dist', $this->directory . '/.env'], is_file(...)));
         rmdir($this->directory);
     }
 

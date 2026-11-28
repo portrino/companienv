@@ -20,13 +20,13 @@ class Parser
 
             if (str_starts_with($line, '#')) {
                 // We see a title
-                if (substr($line, 0, 2) === '##') {
+                if (str_starts_with($line, '##')) {
                     $block = new Block(trim($line, '# '));
                     $blocks[] = $block;
-                } elseif (substr($line, 0, 2) === '#~') {
+                } elseif (str_starts_with($line, '#~')) {
                     // Ignore this comment.
                 } elseif ($block !== null) {
-                    if (substr($line, 0, 2) === '#+') {
+                    if (str_starts_with($line, '#+')) {
                         $block->addAttribute($this->parseAttribute(substr($line, 2)));
                     } elseif (substr($line, 1, 1) === ' ') {
                         $block->appendToDescription(trim($line, '# '));

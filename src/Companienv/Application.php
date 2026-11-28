@@ -22,8 +22,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class Application extends ConsoleApplication
 {
-    private string $rootDirectory;
-
     /** @var Extension[] */
     private array $extensions;
 
@@ -31,14 +29,12 @@ class Application extends ConsoleApplication
      * @param string $rootDirectory
      * @param Extension[]|null $extensions
      */
-    public function __construct(string $rootDirectory, ?array $extensions = null)
+    public function __construct(private readonly string $rootDirectory, ?array $extensions = null)
     {
         parent::__construct('Companienv', '0.0.x-dev');
-
-        $this->rootDirectory = $rootDirectory;
         $this->extensions = $extensions ?? self::defaultExtensions();
 
-        $this->addCommand(new class ([$this, 'companion'], 'companion') extends Command {
+        $this->addCommand(new class ($this->companion(...), 'companion') extends Command {
             /**
              * @var callable $callable
              */

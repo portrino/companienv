@@ -9,12 +9,7 @@ use Composer\IO\IOInterface;
 
 class InteractionViaComposer implements Interaction
 {
-    private IOInterface $io;
-
-    public function __construct(IOInterface $io)
-    {
-        $this->io = $io;
-    }
+    public function __construct(private readonly IOInterface $io) {}
 
     public function askConfirmation(string $question, bool $default = true): bool
     {

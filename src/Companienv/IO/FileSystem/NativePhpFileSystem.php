@@ -4,12 +4,7 @@ namespace Companienv\IO\FileSystem;
 
 class NativePhpFileSystem implements FileSystem
 {
-    private string $root;
-
-    public function __construct(string $root)
-    {
-        $this->root = $root;
-    }
+    public function __construct(private readonly string $root) {}
 
     /**
      * @param string $path
@@ -43,6 +38,6 @@ class NativePhpFileSystem implements FileSystem
 
     protected function isRelativePath(string $path): bool
     {
-        return substr($path, 0, 1) !== '/';
+        return !str_starts_with($path, '/');
     }
 }

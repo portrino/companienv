@@ -4,22 +4,17 @@ namespace Companienv\IO;
 
 class InMemoryInteraction implements Interaction
 {
-    /**
-     * A question-answer mapping.
-     *
-     * @var array<string, mixed>
-     */
-    private array $answers;
-
     private string $buffer = '';
 
     /**
      * @param array<string, mixed> $answers
      */
-    public function __construct(array $answers = [])
-    {
-        $this->answers = $answers;
-    }
+    public function __construct(
+        /**
+         * A question-answer mapping.
+         */
+        private array $answers = []
+    ) {}
 
     public function askConfirmation(string $question, bool $default = true): bool
     {

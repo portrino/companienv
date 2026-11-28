@@ -4,28 +4,13 @@ namespace Companienv\DotEnv;
 
 class Block
 {
-    private string $title;
-    private string $description;
-
-    /** @var Variable[] */
-    private array $variables;
-
-    /** @var Attribute[] */
-    private array $attributes;
-
     /**
      * @param string $title
      * @param string $description
      * @param Variable[] $variables
      * @param Attribute[] $attributes
      */
-    public function __construct(string $title = '', string $description = '', array $variables = [], array $attributes = [])
-    {
-        $this->title = $title;
-        $this->description = $description;
-        $this->variables = $variables;
-        $this->attributes = $attributes;
-    }
+    public function __construct(private readonly string $title = '', private string $description = '', private array $variables = [], private array $attributes = []) {}
 
     public function appendToDescription(string $string): void
     {
@@ -77,13 +62,9 @@ class Block
      */
     public function getVariablesInBlock(array $variables): array
     {
-        $blockVariableNames = array_map(static function (Variable $variable) {
-            return $variable->getName();
-        }, $this->variables);
+        $blockVariableNames = array_map(static fn(Variable $variable) => $variable->getName(), $this->variables);
 
-        return array_filter($variables, static function (Variable $variable) use ($blockVariableNames) {
-            return in_array($variable->getName(), $blockVariableNames, true);
-        });
+        return array_filter($variables, static fn(Variable $variable) => in_array($variable->getName(), $blockVariableNames, true));
     }
 
     /**

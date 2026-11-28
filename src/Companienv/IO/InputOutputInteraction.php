@@ -26,18 +26,14 @@ use function Laravel\Prompts\text;
  */
 class InputOutputInteraction implements Interaction
 {
-    private InputInterface $input;
-    private OutputInterface $output;
-    private bool $usePrompts;
+    private readonly bool $usePrompts;
 
-    public function __construct(InputInterface $input, OutputInterface $output, ?bool $usePrompts = null)
+    public function __construct(private readonly InputInterface $input, private readonly OutputInterface $output, ?bool $usePrompts = null)
     {
-        $this->input = $input;
-        $this->output = $output;
-        $this->usePrompts = $usePrompts ?? ($input->isInteractive() && PHP_OS_FAMILY !== 'Windows' && stream_isatty(STDIN));
+        $this->usePrompts = $usePrompts ?? ($this->input->isInteractive() && PHP_OS_FAMILY !== 'Windows' && stream_isatty(STDIN));
 
         if ($this->usePrompts) {
-            Prompt::setOutput($output);
+            Prompt::setOutput($this->output);
         }
     }
 

@@ -13,11 +13,7 @@ use Symfony\Component\Dotenv\Dotenv;
 
 class Companion
 {
-    private FileSystem $fileSystem;
-    private Interaction $interaction;
-    private File $reference;
-    private Extension $extension;
-    private string $envFileName;
+    private readonly File $reference;
 
     /**
      * @var array<string, string> values written in this run, shown in the summary at the end
@@ -29,13 +25,9 @@ class Companion
      */
     private array $secretNames = [];
 
-    public function __construct(FileSystem $fileSystem, Interaction $interaction, Extension $extension, string $envFileName = '.env', string $distFileName = '.env.dist')
+    public function __construct(private readonly FileSystem $fileSystem, private readonly Interaction $interaction, private readonly Extension $extension, private readonly string $envFileName = '.env', string $distFileName = '.env.dist')
     {
-        $this->fileSystem = $fileSystem;
-        $this->interaction = $interaction;
-        $this->extension = $extension;
-        $this->reference = (new Parser())->parse($fileSystem, $distFileName);
-        $this->envFileName = $envFileName;
+        $this->reference = (new Parser())->parse($this->fileSystem, $distFileName);
     }
 
     public function fillGaps(): void
