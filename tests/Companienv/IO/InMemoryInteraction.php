@@ -28,12 +28,17 @@ class InMemoryInteraction implements Interaction
         return $answer === '' ? $default : in_array($answer, ['y', 'yes', 'true', '1'], true);
     }
 
-    public function ask(string $question, string $default = ''): string
+    public function ask(string $question, string $default = '', ?callable $validator = null): string
     {
         $normalizedKey = trim(strip_tags($question));
         $this->buffer .= trim(strip_tags($question)) . "\n";
 
         if (isset($this->answers[$normalizedKey])) {
+            // An invalid answer would be asked again forever, so the test fails with the validation error instead.
+            if ($validator !== null && ($error = $validator($this->answers[$normalizedKey])) !== null) {
+                throw new \RuntimeException(sprintf('Invalid answer for question "%s": %s', $normalizedKey, $error));
+            }
+
             return $this->answers[$normalizedKey];
         }
 

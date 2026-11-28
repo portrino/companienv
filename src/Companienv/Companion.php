@@ -137,9 +137,12 @@ class Companion
         return $this->interaction->askConfirmation($question, $default);
     }
 
-    public function ask(string $question, string $default = ''): string
+    /**
+     * @param (callable(string): ?string)|null $validator returns an error message for an invalid answer, which is then asked again
+     */
+    public function ask(string $question, string $default = '', ?callable $validator = null): string
     {
-        return $this->interaction->ask($question, $default);
+        return $this->interaction->ask($question, $default, $validator);
     }
 
     public function askHidden(string $question): string

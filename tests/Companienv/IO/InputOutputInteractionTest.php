@@ -42,6 +42,15 @@ final class InputOutputInteractionTest extends TestCase
         self::assertStringContainsString("  - Production\n  - Development/Local\n", $output->fetch());
     }
 
+    public function testAsksAgainUntilTheValidatorAcceptsTheAnswer(): void
+    {
+        $output = new BufferedOutput();
+        $interaction = $this->interaction("/does/not/exist\n/tmp\n", $output);
+
+        self::assertSame('/tmp', $interaction->ask('Path ? ', '', static fn(string $path): ?string => is_dir($path) ? null : 'The file "' . $path . '" does not exist.'));
+        self::assertStringContainsString('The file "/does/not/exist" does not exist.', $output->fetch());
+    }
+
     public function testUsesTheGivenConfirmationDefault(): void
     {
         $interaction = $this->interaction("\n\ny\n");

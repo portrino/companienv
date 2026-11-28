@@ -6,7 +6,10 @@ interface Interaction
 {
     public function askConfirmation(string $question, bool $default = true): bool;
 
-    public function ask(string $question, string $default = ''): string;
+    /**
+     * @param (callable(string): ?string)|null $validator returns an error message for an invalid answer, which is then asked again
+     */
+    public function ask(string $question, string $default = '', ?callable $validator = null): string;
 
     /**
      * Asks without echoing the typed characters (e.g. passwords); returns '' if nothing was entered.

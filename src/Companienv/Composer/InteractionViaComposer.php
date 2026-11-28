@@ -27,12 +27,16 @@ class InteractionViaComposer implements Interaction
         return $this->io->askConfirmation($question, $default);
     }
 
-    public function ask(string $question, string $default = ''): string
+    public function ask(string $question, string $default = '', ?callable $validator = null): string
     {
         if (!$this->io->isInteractive()) {
             $this->writeln(sprintf('Automatically returned "%s" in non-interactive mode', $default));
 
             return $default;
+        }
+
+        if ($validator !== null) {
+            return (string)$this->io->askAndValidate($question, InputOutputInteraction::throwingValidator($validator), null, $default);
         }
 
         return $this->io->ask($question, $default);
@@ -62,13 +66,7 @@ class InteractionViaComposer implements Interaction
             return $this->ask($question, $default);
         }
 
-        return (string)$this->io->askAndValidate($question, static function (?string $answer) use ($min, $max): string {
-            if (($error = NumberValidator::error((string)$answer, $min, $max)) !== null) {
-                throw new \InvalidArgumentException($error);
-            }
-
-            return (string)$answer;
-        }, null, $default);
+        return $this->ask($question, $default, static fn(string $answer): ?string => NumberValidator::error($answer, $min, $max));
     }
 
     public function writeln(array|string $messageOrMessages): void

@@ -43,3 +43,17 @@ Feature:
     """
     When I run the companion
     Then the companion's output should be empty
+
+  Scenario: It rejects a path that does not exist
+    Given the file ".env.dist" contains:
+    """
+    ## GitHub
+    #+file-to-propagate(GITHUB_INTEGRATION_PRIVATE_KEY_PATH)
+    GITHUB_INTEGRATION_PRIVATE_KEY_PATH=/tmp/github.pem
+    """
+    And the file "/tmp/github.pem" does not exist
+    When I run the companion expecting a failure with the following answers:
+      | Let's fix this? (y)                                                            | y                      |
+      | GITHUB_INTEGRATION_PRIVATE_KEY_PATH: What is the path of your downloaded file? | /tmp/does-not-exist    |
+    Then the companion should have failed with "/tmp/does-not-exist"
+    And the companion should have failed with "does not exist"

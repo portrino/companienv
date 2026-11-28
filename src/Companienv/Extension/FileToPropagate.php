@@ -26,7 +26,12 @@ class FileToPropagate implements Extension
             return $definedVariablesHash[$variable->getName()];
         }
 
-        $downloadedFilePath = $companion->ask('<comment>' . $variable->getName() . '</comment>: What is the path of your downloaded file? ');
+        $downloadedFilePath = $companion->ask(
+            '<comment>' . $variable->getName() . '</comment>: What is the path of your downloaded file? ',
+            '',
+            static fn(string $path): ?string => $fileSystem->exists($path) ? null : sprintf('The file "%s" does not exist.', $path)
+        );
+        // Still checked, as there is no validation in non-interactive mode.
         if (!$fileSystem->exists($downloadedFilePath)) {
             throw new \InvalidArgumentException(sprintf('The file "%s" does not exist', $downloadedFilePath));
         }

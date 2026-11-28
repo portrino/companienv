@@ -18,6 +18,8 @@ class FeatureContext implements Context
 
     private $companion;
 
+    private ?\Throwable $failure = null;
+
     public function __construct()
     {
         $this->fileSystem = new NativePhpFileSystem(getcwd());
@@ -66,6 +68,28 @@ class FeatureContext implements Context
         $this->companion->fillGaps();
 
         echo $this->interaction->getBuffer();
+    }
+
+    /**
+     * @When I run the companion expecting a failure with the following answers:
+     */
+    public function iRunTheCompanionExpectingAFailure(TableNode $table)
+    {
+        try {
+            $this->iRunTheCompanionWithTheFollowingAnswers($table);
+        } catch (\Throwable $failure) {
+            $this->failure = $failure;
+        }
+    }
+
+    /**
+     * @Then the companion should have failed with :message
+     */
+    public function theCompanionShouldHaveFailedWith($message)
+    {
+        if ($this->failure === null || !str_contains($this->failure->getMessage(), $message)) {
+            throw new \RuntimeException(sprintf('Expected a failure with "%s", got: %s', $message, $this->failure?->getMessage() ?? 'no failure'));
+        }
     }
 
     /**

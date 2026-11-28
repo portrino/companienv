@@ -46,19 +46,41 @@ class InputOutputInteraction implements Interaction
         return (bool)(new QuestionHelper())->ask($this->input, $this->output, new ConfirmationQuestion($question, $default));
     }
 
-    public function ask(string $question, string $default = ''): string
+    public function ask(string $question, string $default = '', ?callable $validator = null): string
     {
         if ($this->usePrompts) {
-            return text(label: $this->label($question, $default), default: $default);
+            return text(label: $this->label($question, $default), default: $default, validate: $validator);
         }
 
-        $answer = (new QuestionHelper())->ask($this->input, $this->output, new Question($question, $default));
+        $symfonyQuestion = new Question($question, $default);
+        if ($validator !== null) {
+            $symfonyQuestion->setValidator(self::throwingValidator($validator));
+        }
+        $answer = (new QuestionHelper())->ask($this->input, $this->output, $symfonyQuestion);
 
         if ($answer === null || ($answer === '' && $default !== '')) {
-            return $this->ask($question, $default);
+            return $this->ask($question, $default, $validator);
         }
 
         return $answer;
+    }
+
+    /**
+     * Turns a validator returning an error message into one throwing it, as symfony/console and Composer expect.
+     *
+     * @param callable(string): ?string $validator
+     *
+     * @return \Closure(?string): string
+     */
+    public static function throwingValidator(callable $validator): \Closure
+    {
+        return static function (?string $answer) use ($validator): string {
+            if (($error = $validator((string)$answer)) !== null) {
+                throw new \InvalidArgumentException($error);
+            }
+
+            return (string)$answer;
+        };
     }
 
     public function askHidden(string $question): string
@@ -107,13 +129,7 @@ class InputOutputInteraction implements Interaction
             );
         }
 
-        $question = (new Question($question, $default))->setValidator(static function (?string $answer) use ($min, $max): string {
-            if (($error = NumberValidator::error((string)$answer, $min, $max)) !== null) {
-                throw new \InvalidArgumentException($error);
-            }
-
-            return (string)$answer;
-        });
+        $question = (new Question($question, $default))->setValidator(self::throwingValidator(static fn(string $answer): ?string => NumberValidator::error($answer, $min, $max)));
 
         return (string)(new QuestionHelper())->ask($this->input, $this->output, $question);
     }

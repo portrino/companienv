@@ -141,7 +141,8 @@ INTERCOM_APPLICATION_ID=none
 
 ### `file-to-propagate` extension
 
-Will ask the path of an existing file and copy it to the destination mentioned in the reference.
+Will ask the path of an existing file and copy it to the destination mentioned in the reference. A path that does
+not exist is rejected and asked again.
 
 **Example:** this will ask the user to give the path of an existing file. It will copy this file to the path 
              `/runtime/keys/firebase.json`, relative to the root directory of the project.
@@ -258,7 +259,7 @@ $application->run();
   stored exactly as entered.
 - The `Companienv\DotEnvEditor` classes have been removed, values are read with `symfony/dotenv` only.
 - `Companienv\IO\Interaction` has the new methods `askHidden()`, `askWithSuggestions()` and `askNumber()`, and
-  `askConfirmation()` got a `$default` parameter; custom implementations have to add them.
+  `askConfirmation()` got a `$default` and `ask()` a `$validator` parameter; custom implementations have to add them.
 - Secrets have to be marked with the new [`secret` extension](#secret-extension) to be asked without echoing them.
 - Values can be suggested with the new [`choice` extension](#choice-extension), numbers validated with the new
   [`number` extension](#number-extension), flags asked as yes/no with the new [`boolean` extension](#boolean-extension).

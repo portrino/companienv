@@ -89,7 +89,7 @@ final class SecretTest extends TestCase
                 return true;
             }
 
-            public function ask(string $question, string $default = ''): string
+            public function ask(string $question, string $default = '', ?callable $validator = null): string
             {
                 return $default;
             }
