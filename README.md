@@ -208,6 +208,8 @@ $application->run();
 - `Companienv\IO\Interaction` has a new method `askHidden()`, custom implementations have to add it.
 - Secrets have to be marked with the new [`secret` extension](#secret-extension) to be asked without echoing them.
 - Each block title shows the progress, e.g. `[2/5] Database`.
+- In a terminal the questions are rendered with [`laravel/prompts`](https://github.com/laravel/prompts); without a
+  terminal (piped input, CI) and on Windows without WSL plain `symfony/console` questions are used as before.
 
 ## Acknowledgements & Credits
 

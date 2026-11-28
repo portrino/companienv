@@ -20,6 +20,7 @@
   ],
   "require": {
     "php": ">=8.3 <=8.5.99",
+    "laravel/prompts": "^0.3",
     "symfony/console": "^7.4 || ^8.0",
     "symfony/dotenv": "^7.4 || ^8.0",
     "symfony/process": "^7.4 || ^8.0"

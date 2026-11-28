@@ -2,30 +2,53 @@
 
 namespace Companienv\IO;
 
+use Laravel\Prompts\Prompt;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Question\Question;
 
+use function Laravel\Prompts\confirm;
+use function Laravel\Prompts\password;
+use function Laravel\Prompts\text;
+
+/**
+ * Asks with laravel/prompts in a real terminal and falls back to plain symfony/console questions
+ * where prompts cannot render (non-interactive, piped input, Windows without WSL).
+ */
 class InputOutputInteraction implements Interaction
 {
     private InputInterface $input;
     private OutputInterface $output;
+    private bool $usePrompts;
 
-    public function __construct(InputInterface $input, OutputInterface $output)
+    public function __construct(InputInterface $input, OutputInterface $output, ?bool $usePrompts = null)
     {
         $this->input = $input;
         $this->output = $output;
+        $this->usePrompts = $usePrompts ?? ($input->isInteractive() && PHP_OS_FAMILY !== 'Windows' && stream_isatty(STDIN));
+
+        if ($this->usePrompts) {
+            Prompt::setOutput($output);
+        }
     }
 
     public function askConfirmation(string $question): bool
     {
+        if ($this->usePrompts) {
+            return confirm(label: $this->label($question, 'y'), default: true);
+        }
+
         return (bool)(new QuestionHelper())->ask($this->input, $this->output, new ConfirmationQuestion($question, true));
     }
 
     public function ask(string $question, string $default = ''): string
     {
+        if ($this->usePrompts) {
+            return text(label: $this->label($question, $default), default: $default);
+        }
+
         $answer = (new QuestionHelper())->ask($this->input, $this->output, new Question($question, $default));
 
         if ($answer === null || ($answer === '' && $default !== '')) {
@@ -37,11 +60,30 @@ class InputOutputInteraction implements Interaction
 
     public function askHidden(string $question): string
     {
+        if ($this->usePrompts) {
+            return password(label: $this->label($question));
+        }
+
         return (string)(new QuestionHelper())->ask($this->input, $this->output, (new Question($question))->setHidden(true));
     }
 
     public function writeln(array|string $messageOrMessages): void
     {
         $this->output->writeln($messageOrMessages);
+    }
+
+    /**
+     * Prompts renders plain labels in a box and shows the default itself,
+     * so console tags, a trailing "(default)" and the trailing " ?" of e.g. "DB_USER ? (root)" are removed.
+     */
+    private function label(string $question, string $default = ''): string
+    {
+        $label = trim(strip_tags($question));
+        $suffix = ' (' . $default . ')';
+        if ($default !== '' && str_ends_with($label, $suffix)) {
+            $label = substr($label, 0, -strlen($suffix));
+        }
+
+        return str_ends_with($label, ' ?') ? substr($label, 0, -2) : $label;
     }
 }
