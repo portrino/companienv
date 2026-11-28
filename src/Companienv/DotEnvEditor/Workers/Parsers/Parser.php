@@ -127,7 +127,8 @@ abstract class Parser
      */
     protected function looksLikeMultilineStart(string $line): bool
     {
-        if (str_contains($line, '="') === false) {
+        // Only a value starting with a double quote can span lines, not a '=" inside e.g. a single-quoted password.
+        if (str_starts_with(ltrim(explode('=', $line, 2)[1] ?? ''), '"') === false) {
             return false;
         }
 

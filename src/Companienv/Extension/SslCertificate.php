@@ -49,8 +49,10 @@ class SslCertificate implements Extension
         }
 
         $domainName = $companion->ask('Enter the domain name for which to generate the self-signed SSL certificate: ');
-        $privateKeyPath = (string)$block->getVariable($privateKeyVariableName = $attribute->getVariableNames()[0])?->getValue();
-        $certificateKeyPath = (string)$block->getVariable($certificateVariableName = $attribute->getVariableNames()[1])?->getValue();
+        $privateKeyVariableName = $attribute->getVariableNames()[0];
+        $certificateVariableName = $attribute->getVariableNames()[1];
+        $privateKeyPath = (string)$block->getVariable($privateKeyVariableName)?->getValue();
+        $certificateKeyPath = (string)$block->getVariable($certificateVariableName)?->getValue();
 
         try {
             (new Process([

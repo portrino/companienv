@@ -50,8 +50,10 @@ class RsaKeys implements Extension
 
         $fileSystem = $companion->getFileSystem();
         $passPhrase = $companion->ask('Enter pass phrase to protect the keys: ');
-        $privateKeyPath = (string)$block->getVariable($privateKeyVariableName = $attribute->getVariableNames()[0])?->getValue();
-        $publicKeyPath = (string)$block->getVariable($publicKeyVariableName = $attribute->getVariableNames()[1])?->getValue();
+        $privateKeyVariableName = $attribute->getVariableNames()[0];
+        $publicKeyVariableName = $attribute->getVariableNames()[1];
+        $privateKeyPath = (string)$block->getVariable($privateKeyVariableName)?->getValue();
+        $publicKeyPath = (string)$block->getVariable($publicKeyVariableName)?->getValue();
 
         try {
             (new Process(['openssl', 'genrsa', '-out', $fileSystem->realpath($privateKeyPath), '-aes256', '-passout', 'pass:' . $passPhrase, '4096']))->mustRun();

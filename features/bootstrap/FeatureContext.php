@@ -65,6 +65,22 @@ class FeatureContext implements Context
     }
 
     /**
+     * @Then the variable :name in :path should be :value
+     */
+    public function theVariableShouldBe($name, $path, $value)
+    {
+        $variables = (new \Symfony\Component\Dotenv\Dotenv())->parse($this->fileSystem->getContents($path), $path);
+
+        if (($variables[$name] ?? null) !== $value) {
+            throw new \RuntimeException(sprintf(
+                'Found %s instead, file contains: %s',
+                var_export($variables[$name] ?? null, true),
+                $this->fileSystem->getContents($path)
+            ));
+        }
+    }
+
+    /**
      * @Then the companion's output will look like that:
      */
     public function theCompanionsOutputWillLookLikeThat(PyStringNode $string)

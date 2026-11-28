@@ -20,6 +20,7 @@ class ParserV3 extends Parser implements ParserInterface
     private const int ESCAPE_SEQUENCE_STATE = 4;
     private const int WHITESPACE_STATE      = 5;
     private const int COMMENT_STATE         = 6;
+    private const int CLOSED_QUOTE_STATE    = 7;
 
     /**
      * Parse setter data into array of value, comment information.
@@ -61,10 +62,7 @@ class ParserV3 extends Parser implements ParserInterface
                     return [$parseInfo[0] . $char, $parseInfo[1], self::UNQUOTED_STATE];
 
                 case self::UNQUOTED_STATE:
-                    if ($char === '#') {
-                        return [$parseInfo[0], $parseInfo[1], self::COMMENT_STATE];
-                    }
-
+                    // A "#" only starts a comment after whitespace (handled in WHITESPACE_STATE), like symfony/dotenv.
                     if (ctype_space($char)) {
                         return [$parseInfo[0], $parseInfo[1], self::WHITESPACE_STATE];
                     }
@@ -77,14 +75,14 @@ class ParserV3 extends Parser implements ParserInterface
 
                 case self::SINGLE_QUOTED_STATE:
                     if ($char === '\'') {
-                        return [$parseInfo[0], $parseInfo[1], self::WHITESPACE_STATE];
+                        return [$parseInfo[0], $parseInfo[1], self::CLOSED_QUOTE_STATE];
                     }
 
                     return [$parseInfo[0] . $char, $parseInfo[1], self::SINGLE_QUOTED_STATE];
 
                 case self::DOUBLE_QUOTED_STATE:
                     if ($char === '"') {
-                        return [$parseInfo[0], $parseInfo[1], self::WHITESPACE_STATE];
+                        return [$parseInfo[0], $parseInfo[1], self::CLOSED_QUOTE_STATE];
                     }
 
                     if ($char === '\\') {
@@ -112,8 +110,20 @@ class ParserV3 extends Parser implements ParserInterface
                         return [$parseInfo[0] . stripcslashes('\\' . $first) . $this->UTF8Substr($char, 1), $parseInfo[1], self::DOUBLE_QUOTED_STATE];
                     }
 
-                    throw new InvalidValueException(self::getErrorMessage('an unexpected escape sequence', $data), 1720796720);
+                    // Unknown escape sequences (e.g. "App\Kernel") are kept as-is, like symfony/dotenv does.
+                    return [$parseInfo[0] . '\\' . $char, $parseInfo[1], self::DOUBLE_QUOTED_STATE];
 
+                case self::CLOSED_QUOTE_STATE:
+                    // Directly adjacent quoted segments are concatenated, e.g. 'it'"'"'s' => it's (like symfony/dotenv).
+                    if ($char === '\'') {
+                        return [$parseInfo[0], $parseInfo[1], self::SINGLE_QUOTED_STATE];
+                    }
+
+                    if ($char === '"') {
+                        return [$parseInfo[0], $parseInfo[1], self::DOUBLE_QUOTED_STATE];
+                    }
+
+                    // no break: everything else is handled like whitespace after the value
                 case self::WHITESPACE_STATE:
                     if ($char === '#') {
                         return [$parseInfo[0], $parseInfo[1], self::COMMENT_STATE];

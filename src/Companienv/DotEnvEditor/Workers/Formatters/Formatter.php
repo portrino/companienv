@@ -86,9 +86,8 @@ class Formatter implements FormatterInterface
         $forceQuotes = $hasComment && $value === '';
 
         if ($forceQuotes || preg_match('/[#\s\^\$\%\&\*\?\!\(\)\{\}\[\]\"\'\\\\]|\$\{[a-zA-Z0-9_.]+\}|\\\\n/', $value) === 1) {
-            $value = str_replace('\\', '\\\\', $value);
-            $value = str_replace("'", "\'", $value);
-            $value = "'{$value}'";
+            // Single quotes are literal in dotenv (no escaping possible); a ' is written as a concatenated "'" segment.
+            $value = "'" . str_replace("'", "'\"'\"'", $value) . "'";
         }
 
         return $value . ($hasComment ? " {$comment}" : '');
