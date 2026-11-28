@@ -26,8 +26,8 @@ class ScriptHandler
                 new NativePhpFileSystem($directory),
                 new InteractionViaComposer($event->getIO()),
                 new Chained(Application::defaultExtensions()),
-                $config['file'],
-                $config['dist-file']
+                $config['file'] ?? Application::defaultFile(),
+                $config['dist-file'] ?? Application::defaultDistributionFile()
             );
             $companion->fillGaps();
         }

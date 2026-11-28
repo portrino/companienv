@@ -1,0 +1,58 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "enabledMcpjsonServers": [
+    "sloppy"
+  ],
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && sed \"s#$CLAUDE_PROJECT_DIR#/var/www/html#g\" | ddev php ./.build/bin/sloppy hook post-edit"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && sed \"s#$CLAUDE_PROJECT_DIR#/var/www/html#g\" | ddev php ./.build/bin/sloppy hook stop"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(ddev exec *)",
+      "Bash(ddev describe)",
+      "Bash(ddev start)",
+      "Bash(ddev restart)",
+      "Bash(ddev stop)",
+      "Bash(ddev ssh)",
+      "Bash(git branch *)",
+      "Bash(git checkout *)",
+      "Bash(git commit *)",
+      "Bash(git diff *)",
+      "Bash(git status)",
+      "Bash(git tag *)",
+      "Read",
+      "Write",
+      "Edit"
+    ],
+    "deny": [
+      "Bash(curl *)",
+      "Bash(ddev delete)",
+      "Bash(rm -rf *)",
+      "Bash(sudo *)",
+      "Bash(wget *)"
+    ]
+  }
+}

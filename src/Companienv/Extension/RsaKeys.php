@@ -30,9 +30,9 @@ class RsaKeys implements Extension
 
         if (!$companion->askConfirmation(
             sprintf(
-                'Variables %s represents an RSA public/private key. Do you want to automatically generate them? (y) ',
+                'Generate a new RSA key pair for %s? (y) ',
                 implode(
-                    ' and ',
+                    ', ',
                     array_map(
                         static fn(string $variable) => '<comment>' . $variable . '</comment>',
                         $attribute->getVariableNames()
@@ -49,13 +49,17 @@ class RsaKeys implements Extension
         }
 
         $fileSystem = $companion->getFileSystem();
-        $passPhrase = $companion->ask('Enter pass phrase to protect the keys: ');
-        $privateKeyPath = (string)$block->getVariable($privateKeyVariableName = $attribute->getVariableNames()[0])?->getValue();
-        $publicKeyPath = (string)$block->getVariable($publicKeyVariableName = $attribute->getVariableNames()[1])?->getValue();
+        $passPhrase = $companion->askHidden('Enter pass phrase to protect the keys: ');
+        $privateKeyVariableName = $attribute->getVariableNames()[0];
+        $publicKeyVariableName = $attribute->getVariableNames()[1];
+        $privateKeyPath = (string)$block->getVariable($privateKeyVariableName)?->getValue();
+        $publicKeyPath = (string)$block->getVariable($publicKeyVariableName)?->getValue();
 
         try {
-            (new Process(['openssl', 'genrsa', '-out', $fileSystem->realpath($privateKeyPath), '-aes256', '-passout', 'pass:' . $passPhrase, '4096']))->mustRun();
-            (new Process(['openssl', 'rsa', '-pubout', '-in', $fileSystem->realpath($privateKeyPath), '-out', $fileSystem->realpath($publicKeyPath), '-passin', 'pass:' . $passPhrase]))->mustRun();
+            $companion->spin('Generating the RSA key pair...', static function () use ($fileSystem, $privateKeyPath, $publicKeyPath, $passPhrase): void {
+                (new Process(['openssl', 'genrsa', '-out', $fileSystem->realpath($privateKeyPath), '-aes256', '-passout', 'pass:' . $passPhrase, '4096']))->mustRun();
+                (new Process(['openssl', 'rsa', '-pubout', '-in', $fileSystem->realpath($privateKeyPath), '-out', $fileSystem->realpath($publicKeyPath), '-passin', 'pass:' . $passPhrase]))->mustRun();
+            });
         } catch (\Symfony\Component\Process\Exception\RuntimeException $e) {
             throw new \RuntimeException('Could not have generated the RSA public/private key', $e->getCode(), $e);
         }

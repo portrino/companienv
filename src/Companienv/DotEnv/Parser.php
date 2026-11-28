@@ -3,7 +3,6 @@
 namespace Companienv\DotEnv;
 
 use Companienv\IO\FileSystem\FileSystem;
-use Symfony\Component\Dotenv\Dotenv;
 
 class Parser
 {
@@ -13,39 +12,35 @@ class Parser
 
         /** @var Block|null $block */
         $block = null;
-        foreach (explode("\n", $fileSystem->getContents($path)) as $number => $line) {
-            $line = trim($line);
+        foreach ((new Lexer())->entries($fileSystem->getContents($path), $path) as $number => $entry) {
+            $line = trim($entry['raw']);
             if ($line === '') {
                 continue;
             }
 
             if (str_starts_with($line, '#')) {
                 // We see a title
-                if (substr($line, 0, 2) === '##') {
+                if (str_starts_with($line, '##')) {
                     $block = new Block(trim($line, '# '));
                     $blocks[] = $block;
-                } elseif (substr($line, 0, 2) === '#~') {
+                } elseif (str_starts_with($line, '#~')) {
                     // Ignore this comment.
                 } elseif ($block !== null) {
-                    if (substr($line, 0, 2) === '#+') {
+                    if (str_starts_with($line, '#+')) {
                         $block->addAttribute($this->parseAttribute(substr($line, 2)));
                     } elseif (substr($line, 1, 1) === ' ') {
                         $block->appendToDescription(trim($line, '# '));
                     }
                 }
-            } elseif (false !== ($firstEquals = strpos($line, '='))) {
+            } elseif ($entry['name'] !== null) {
                 if ($block === null) {
                     $blocks[] = $block = new Block();
                 }
 
-                $parsedLine = (new Dotenv())->parse($line);
-                $name = (string)key($parsedLine);
-                $value = (string)current($parsedLine);
-
-                $block->addVariable(new Variable($name, $value));
+                $block->addVariable(new Variable($entry['name'], (string)$entry['value']));
             } else {
                 throw new \InvalidArgumentException(sprintf(
-                    'The line %d of the file %s is invalid: %s',
+                    'The entry %d of the file %s is invalid: %s',
                     $number,
                     $path,
                     $line
@@ -59,31 +54,28 @@ class Parser
     private function parseAttribute(string $string): Attribute
     {
         $variableNameRegex = '[A-Z0-9_]+';
-        $valueRegex = '[^\) ]+';
 
         /**
-         * @var array{0: non-empty-string, 1: non-empty-string, 2: string, 3?: non-empty-string, 4?: non-empty-string, 5?: non-empty-string, 6?: non-empty-string } $matches
-         *
-         * @example [0 => 'attributeName(ENV_VAR_FOO):(ENV_VAR_BAR=value)', 1 => 'attributeName', 2 => 'ENV_VAR_FOO', 3 => 'ENV_VAR_FOO', 4 => ':(ENV_VAR_BAR=value)', 5 => 'ENV_VAR_BAR=value', 6 => 'ENV_VAR_BAR=value']
-         * @example [0 => 'attributeName(ENV_VAR_FOO)', 1 => 'attributeName', 2 => 'ENV_VAR_FOO', 3 => 'ENV_VAR_FOO']
-         * @example [0 => 'attributeName(ENV_VAR_FOO ENV_VAR_BAR)', 1 => 'attributeName', 2 => 'ENV_VAR_FOO ENV_VAR_BAR', 3 => 'ENV_VAR_FOO']
-         * @example [0 => 'attributeName()', 1 => 'attributeName', 2 => '']
+         * @example [1 => 'only-if', 2 => 'FOO', 5 => 'BAR=value BAZ=other'] for "only-if(FOO):(BAR=value BAZ=other)"
+         * @example [1 => 'choice', 2 => 'CONTEXT', 5 => 'Production Development/Local'] for "choice(CONTEXT):(Production Development/Local)"
          */
         $matches = [];
-        if (preg_match('/^([a-z0-9-]+)\(((' . $variableNameRegex . ' ?)*)\)(:\(((' . $variableNameRegex . '=' . $valueRegex . ' ?)*)\))?$/', $string, $matches) === false) {
+        if (preg_match('/^([a-z0-9-]+)\(((' . $variableNameRegex . ' ?)*)\)(:\(([^)]*)\))?$/', $string, $matches) !== 1) {
             throw new \RuntimeException(sprintf(
                 'Unable to parse the given attribute: %s',
                 $string
             ));
         }
-        if (!isset($matches[1], $matches[2])) {
-            throw new \RuntimeException(sprintf(
-                'The given attribute is missing required parts: %s',
-                $string
-            ));
+
+        $labels = [];
+        if (isset($matches[5])) {
+            // "choice" and "number" list plain values, all other attributes map variables to values (VAR=value).
+            $labels = in_array($matches[1], ['choice', 'number'], true)
+                ? array_values(array_filter(explode(' ', $matches[5]), static fn(string $option): bool => $option !== ''))
+                : $this->dotEnvMappingToKeyBasedMapping($matches[5]);
         }
 
-        return new Attribute($matches[1], explode(' ', $matches[2]), isset($matches[6]) ? $this->dotEnvMappingToKeyBasedMapping($matches[6]) : []);
+        return new Attribute($matches[1], explode(' ', $matches[2]), $labels);
     }
 
     /**
@@ -102,7 +94,7 @@ class Parser
                 ));
             }
 
-            [$key, $value] = explode('=', $envMapping);
+            [$key, $value] = explode('=', $envMapping, 2);
             $mapping[$key] = $value;
         }
 

@@ -1,20 +1,48 @@
 includes:
-	- ../.build/vendor/phpstan/phpstan-strict-rules/rules.neon
-	- ../.build/vendor/phpstan/phpstan-deprecation-rules/rules.neon
-	- ../.build/vendor/spaze/phpstan-disallowed-calls/extension.neon
-	- ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-dangerous-calls.neon
-	- ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-execution-calls.neon
-	- ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-insecure-calls.neon
-	- ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-loose-calls.neon
-	- ../.build/vendor/tomasvotruba/type-coverage/config/extension.neon
+  - ../.build/vendor/heyosseus/phpstan-sloppy/extension.neon
+  - ../.build/vendor/phpstan/phpstan-strict-rules/rules.neon
+  - ../.build/vendor/phpstan/phpstan-deprecation-rules/rules.neon
+  - ../.build/vendor/spaze/phpstan-disallowed-calls/extension.neon
+  - ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-dangerous-calls.neon
+  - ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-execution-calls.neon
+  - ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-insecure-calls.neon
+  - ../.build/vendor/spaze/phpstan-disallowed-calls/disallowed-loose-calls.neon
+  - ../.build/vendor/tomasvotruba/type-coverage/config/extension.neon
 
 parameters:
   level: 8
 
   paths:
-    - ../spec
     - ../src
     - ../tests
 
-  ignoreErrors:
-    - '#Class .* extends generic class PhpSpec\\ObjectBehavior but does not specify its types: TKey, TValue#'
+  sloppy:
+    # Sloppy's own default, set here to keep the gate visible; accepted
+    # findings live in .sloppy-baseline.json
+    failOn: high
+
+  type_coverage:
+    return: 100
+    param: 100
+    property: 95
+    constant: 100
+
+  disallowedFunctionCalls:
+    -
+      function:
+        - 'var_dump()'
+        - 'xdebug_break()'
+        - 'debug()'
+      message: 'Use logging instead or remove if it was for debugging purposes.'
+    -
+      function: 'header()'
+      message: 'Use PSR-7 API instead'
+
+  disallowedSuperglobals:
+    -
+      superglobal:
+        - '$_GET'
+        - '$_POST'
+        - '$_FILES'
+        - '$_SERVER'
+      message: 'Use PSR-7 API instead'

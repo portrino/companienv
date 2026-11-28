@@ -6,29 +6,28 @@ use Companienv\DotEnv\Block;
 use Companienv\DotEnv\File;
 use Companienv\DotEnv\MissingVariable;
 use Companienv\DotEnv\Parser;
-use Companienv\DotEnvEditor\DotenvReader;
-use Companienv\DotEnvEditor\DotenvWriter;
-use Companienv\DotEnvEditor\Workers\Formatters\Formatter;
-use Companienv\DotEnvEditor\Workers\Parsers\ParserV3;
+use Companienv\DotEnv\Writer;
 use Companienv\IO\FileSystem\FileSystem;
 use Companienv\IO\Interaction;
 use Symfony\Component\Dotenv\Dotenv;
 
 class Companion
 {
-    private FileSystem $fileSystem;
-    private Interaction $interaction;
-    private File $reference;
-    private Extension $extension;
-    private string $envFileName;
+    private readonly File $reference;
 
-    public function __construct(FileSystem $fileSystem, Interaction $interaction, Extension $extension, string $envFileName = '.env', string $distFileName = '.env.dist')
+    /**
+     * @var array<string, string> values written in this run, shown in the summary at the end
+     */
+    private array $writtenValues = [];
+
+    /**
+     * @var array<string, true>
+     */
+    private array $secretNames = [];
+
+    public function __construct(private readonly FileSystem $fileSystem, private readonly Interaction $interaction, private readonly Extension $extension, private readonly string $envFileName = '.env', string $distFileName = '.env.dist')
     {
-        $this->fileSystem = $fileSystem;
-        $this->interaction = $interaction;
-        $this->extension = $extension;
-        $this->reference = (new Parser())->parse($fileSystem, $distFileName);
-        $this->envFileName = $envFileName;
+        $this->reference = (new Parser())->parse($this->fileSystem, $distFileName);
     }
 
     public function fillGaps(): void
@@ -53,80 +52,69 @@ class Companion
             return;
         }
 
-        foreach ($this->reference->getBlocks() as $block) {
-            $this->fillBlockGaps($block, $missingVariables);
+        $blocks = array_values(array_filter(
+            $this->reference->getBlocks(),
+            static fn(Block $block): bool => count($block->getVariablesInBlock($missingVariables)) > 0
+        ));
+        foreach ($blocks as $index => $block) {
+            $this->fillBlockGaps($block, $missingVariables, sprintf('[%d/%d] ', $index + 1, count($blocks)));
         }
+
+        $this->showWrittenValues();
     }
 
     /**
      * @param MissingVariable[] $missingVariables
+     * @param string $progress e.g. "[2/5] ", shown in front of the block title
      */
-    private function fillBlockGaps(Block $block, array $missingVariables): void
+    private function fillBlockGaps(Block $block, array $missingVariables, string $progress): void
     {
         $variablesInBlock = $block->getVariablesInBlock($missingVariables);
         if (count($variablesInBlock) === 0) {
             return;
         }
 
-        if ($block->getTitle() !== '') {
-            $this->interaction->writeln([
-                '',
-                '<info>' . $block->getTitle() . '</info>',
-            ]);
-        }
-
-        if ($block->getDescription() !== '') {
-            $this->interaction->writeln($block->getDescription());
-        }
-
-        $this->interaction->writeln('');
+        $this->interaction->section($block->getTitle() !== '' ? $progress . $block->getTitle() : '', $block->getDescription());
 
         foreach ($block->getVariables() as $variable) {
             if (isset($missingVariables[$variable->getName()])) {
-                $this->writeVariable($variable->getName(), $this->extension->getVariableValue($this, $block, $variable));
+                $value = (string)$this->extension->getVariableValue($this, $block, $variable);
+                // Written right away, so an aborted wizard keeps the values entered so far.
+                $this->writeVariable($variable->getName(), $value);
+                $this->writtenValues[$variable->getName()] = $value;
+                if ($block->getAttribute('secret', $variable) !== null) {
+                    $this->secretNames[$variable->getName()] = true;
+                }
+                // The third variable of an RSA key pair is its pass phrase.
+                if (($block->getAttribute('rsa-pair', $variable)?->getVariableNames()[2] ?? null) === $variable->getName()) {
+                    $this->secretNames[$variable->getName()] = true;
+                }
             }
         }
     }
 
-    private function writeVariable(string $name, ?string $value = null): void
+    private function writeVariable(string $name, string $value): void
     {
-        if (!$this->fileSystem->exists($this->envFileName)) {
-            $this->fileSystem->write($this->envFileName, '');
+        $contents = $this->fileSystem->exists($this->envFileName) ? $this->fileSystem->getContents($this->envFileName) : '';
+
+        $this->fileSystem->write($this->envFileName, (new Writer())->withVariable($contents, $name, $value, $this->envFileName));
+    }
+
+    /**
+     * Summarises the values written in this run, secrets masked.
+     */
+    private function showWrittenValues(): void
+    {
+        if ($this->writtenValues === []) {
+            return;
         }
 
-        $variablesInFileHash = $this->getDefinedVariablesHash();
-
-        $writer = new DotenvWriter(new Formatter());
-        $reader = (new DotenvReader(new ParserV3()))->load($this->envFileName);
-
-        foreach ($reader->entries(true) as $entry) {
-            if (isset($entry['parsed_data'])) {
-                switch ($entry['parsed_data']['type']) {
-                    case 'comment':
-                        $writer->appendComment($entry['parsed_data']['comment']);
-                        break;
-                    case 'empty':
-                        $writer->appendEmpty();
-                        break;
-                    case 'setter':
-                        $writer->appendSetter(
-                            $entry['parsed_data']['key'],
-                            $entry['parsed_data']['value'],
-                            $entry['parsed_data']['comment'],
-                            $entry['parsed_data']['export']
-                        );
-                        break;
-                }
-            }
+        $rows = [];
+        foreach ($this->writtenValues as $name => $value) {
+            $rows[] = [$name, isset($this->secretNames[$name]) && $value !== '' ? '****' : $value];
         }
-
-        if (isset($variablesInFileHash[$name])) {
-            $writer->updateSetter($name, $value);
-        } else {
-            $writer->appendSetter($name, $value);
-        }
-
-        $this->fileSystem->write($this->envFileName, $writer->getBufferAsString());
+        $this->interaction->table(['Variable', 'Value'], $rows);
+        $this->interaction->writeln(sprintf('<info>%d variables written to %s.</info>', count($this->writtenValues), $this->envFileName));
     }
 
     /**
@@ -164,14 +152,51 @@ class Companion
         return $variablesInFile;
     }
 
-    public function askConfirmation(string $question): bool
+    public function askConfirmation(string $question, bool $default = true): bool
     {
-        return $this->interaction->askConfirmation($question);
+        return $this->interaction->askConfirmation($question, $default);
     }
 
-    public function ask(string $question, string $default = ''): string
+    /**
+     * @param (callable(string): ?string)|null $validator returns an error message for an invalid answer, which is then asked again
+     */
+    public function ask(string $question, string $default = '', ?callable $validator = null): string
     {
-        return $this->interaction->ask($question, $default);
+        return $this->interaction->ask($question, $default, $validator);
+    }
+
+    public function askHidden(string $question): string
+    {
+        return $this->interaction->askHidden($question);
+    }
+
+    /**
+     * @param list<string> $suggestions
+     */
+    public function askWithSuggestions(string $question, array $suggestions, string $default = ''): string
+    {
+        return $this->interaction->askWithSuggestions($question, $suggestions, $default);
+    }
+
+    public function askNumber(string $question, string $default = '', ?int $min = null, ?int $max = null): string
+    {
+        return $this->interaction->askNumber($question, $default, $min, $max);
+    }
+
+    /**
+     * @param \Closure(): void $task
+     */
+    public function spin(string $message, \Closure $task): void
+    {
+        $this->interaction->spin($message, $task);
+    }
+
+    /**
+     * @param string|string[] $messageOrMessages
+     */
+    public function writeln(array|string $messageOrMessages): void
+    {
+        $this->interaction->writeln($messageOrMessages);
     }
 
     public function getFileSystem(): FileSystem

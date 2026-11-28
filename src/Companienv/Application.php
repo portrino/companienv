@@ -2,10 +2,14 @@
 
 namespace Companienv;
 
+use Companienv\Extension\Boolean;
 use Companienv\Extension\Chained;
+use Companienv\Extension\Choice;
 use Companienv\Extension\FileToPropagate;
+use Companienv\Extension\Number;
 use Companienv\Extension\OnlyIf;
 use Companienv\Extension\RsaKeys;
+use Companienv\Extension\Secret;
 use Companienv\Extension\SslCertificate;
 use Companienv\Interaction\AskVariableValues;
 use Companienv\IO\FileSystem\NativePhpFileSystem;
@@ -18,8 +22,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class Application extends ConsoleApplication
 {
-    private string $rootDirectory;
-
     /** @var Extension[] */
     private array $extensions;
 
@@ -27,14 +29,12 @@ class Application extends ConsoleApplication
      * @param string $rootDirectory
      * @param Extension[]|null $extensions
      */
-    public function __construct(string $rootDirectory, ?array $extensions = null)
+    public function __construct(private readonly string $rootDirectory, ?array $extensions = null)
     {
         parent::__construct('Companienv', '0.0.x-dev');
-
-        $this->rootDirectory = $rootDirectory;
         $this->extensions = $extensions ?? self::defaultExtensions();
 
-        $this->addCommand(new class ([$this, 'companion'], 'companion') extends Command {
+        $this->addCommand(new class ($this->companion(...), 'companion') extends Command {
             /**
              * @var callable $callable
              */
@@ -89,6 +89,10 @@ class Application extends ConsoleApplication
             new SslCertificate(),
             new RsaKeys(),
             new FileToPropagate(),
+            new Secret(),
+            new Choice(),
+            new Number(),
+            new Boolean(),
             new AskVariableValues(),
         ];
     }

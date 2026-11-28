@@ -20,6 +20,7 @@
   ],
   "require": {
     "php": ">=8.3 <=8.5.99",
+    "laravel/prompts": "^0.3",
     "symfony/console": "^7.4 || ^8.0",
     "symfony/dotenv": "^7.4 || ^8.0",
     "symfony/process": "^7.4 || ^8.0"
@@ -27,16 +28,24 @@
   "require-dev": {
     "behat/behat": "^3.29",
     "composer/composer": "^2.0",
+    "dvdoug/behat-code-coverage": "^5.5",
     "ergebnis/composer-normalize": "^2.43",
     "friendsofphp/php-cs-fixer": "^3.47",
-    "phpspec/phpspec": "^8.1",
+    "heyosseus/phpstan-sloppy": "^1.1",
+    "heyosseus/sloppy": "^1.8.3",
     "phpstan/phpstan": "^2.0",
     "phpstan/phpstan-deprecation-rules": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
+    "phpunit/phpcov": "^11.0",
+    "phpunit/phpunit": "^12.5",
+    "rector/rector": "^2.9.2",
+    "roave/security-advisories": "dev-latest",
+    "seld/jsonlint": "^1.9",
+    "shipmonk/composer-dependency-analyser": "^1.8",
     "spaze/phpstan-disallowed-calls": "^4.0",
     "tomasvotruba/cognitive-complexity": "^1.0",
     "tomasvotruba/type-coverage": "^2.0",
-    "typo3/coding-standards": "^0.8"
+    "typo3/coding-standards": "^0.9"
   },
   "replace": {
     "sroze/companienv": "*"
@@ -66,33 +75,54 @@
   },
   "scripts": {
     "ci": [
+      "@ci:composer",
       "@ci:static",
       "@ci:test"
     ],
+    "ci:composer": [
+      "@ci:composer:analyze-dependencies",
+      "@ci:composer:audit",
+      "@ci:composer:normalize",
+      "@ci:composer:psr-verify"
+    ],
+    "ci:composer:analyze-dependencies": "./.build/bin/composer-dependency-analyser --config=./build/composer-dependency-analyser.php",
+    "ci:composer:audit": "@composer audit --abandoned=ignore --ignore-unreachable",
     "ci:composer:normalize": "@composer normalize --no-check-lock --dry-run",
     "ci:composer:psr-verify": "@composer dumpautoload --optimize --strict-psr",
+    "ci:json:lint": "find . ! -path '*.build/*' ! -path './.ddev/*' ! -path '*node_modules/*' -name '*.json' | xargs -r php .build/bin/jsonlint -q",
     "ci:php": [
+      "@ci:php:cs-fixer",
       "@ci:php:lint",
+      "@ci:php:rector",
       "@ci:php:stan"
     ],
     "ci:php:cs-fixer": "./.build/bin/php-cs-fixer fix --config ./build/php-cs-fixer.php -v --dry-run --using-cache no --diff",
-    "ci:php:lint": "find .*.php *.php spec src tests -name '*.php' -print0 | xargs -r -0 -n 1 -P 4 php -l",
+    "ci:php:lint": "find .*.php *.php src tests -name '*.php' -print0 | xargs -r -0 -n 1 -P 4 php -l",
+    "ci:php:rector": "./.build/bin/rector process --ansi --config ./build/rector.php --dry-run --no-progress-bar",
     "ci:php:stan": "./.build/bin/phpstan analyse -c ./build/phpstan.neon --no-progress",
     "ci:static": [
-      "@ci:composer:normalize",
-      "@ci:php:cs-fixer",
-      "@ci:php:lint",
-      "@ci:php:stan"
+      "@ci:json:lint",
+      "@ci:php"
     ],
     "ci:test": [
+      "@ci:test:unit",
       "@ci:test:behat"
     ],
-    "ci:test:behat": "./.build/bin/behat --strict --stop-on-failure",
+    "ci:test:behat": "./.build/bin/behat --config ./build/behat.php --strict --stop-on-failure --no-coverage",
+    "ci:test:behat:coverage": "./.build/bin/behat --config ./build/behat.php --strict --stop-on-failure --xdebug",
+    "ci:test:coverage": [
+      "@ci:test:unit:coverage --coverage-php ./.build/coverage/phpunit.cov",
+      "@ci:test:behat:coverage",
+      "./.build/bin/phpcov merge --text php://stdout ./.build/coverage"
+    ],
+    "ci:test:unit": "@ci:test:unit:coverage --no-coverage",
+    "ci:test:unit:coverage": "./.build/bin/phpunit -c ./build/phpunit.xml",
     "fix:php": [
       "@fix:php:cs",
-      "@fix:php:sniff"
+      "@fix:php:rector"
     ],
-    "fix:php:cs": "./.build/bin/php-cs-fixer fix --config ./build/php-cs-fixer.php"
+    "fix:php:cs": "./.build/bin/php-cs-fixer fix --config ./build/php-cs-fixer.php",
+    "fix:php:rector": "./.build/bin/rector process --ansi --config ./build/rector.php --no-progress-bar"
   },
   "scripts-descriptions": {
     "ci": "Runs all dynamic and static code checks.",
@@ -103,6 +133,7 @@
     "ci:php:stan": "Checks the PHP types using PHPStan.",
     "ci:static": "Runs all static code checks (syntax, style, types).",
     "ci:test": "Runs all tests.",
-    "ci:test:behat": "Runs the Behat tests."
+    "ci:test:behat": "Runs the Behat tests.",
+    "ci:test:unit": "Runs the PHPUnit tests."
   }
 }

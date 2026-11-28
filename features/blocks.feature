@@ -17,9 +17,13 @@ Feature:
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
     Let's fix this? (y)
 
-    Something
+    [1/1] Something
 
     MY_VARIABLE ? (default-value)
+
+    MY_VARIABLE: my-value
+
+    1 variables written to .env.
     """
 
   Scenario: Displays the block description
@@ -37,10 +41,14 @@ Feature:
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
     Let's fix this? (y)
 
-    Something
+    [1/1] Something
     With more details, so it's clearer to the user...
 
     MY_VARIABLE ? (default-value)
+
+    MY_VARIABLE: my-value
+
+    1 variables written to .env.
     """
 
   Scenario: Displays the block description (multiline)
@@ -59,10 +67,14 @@ Feature:
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
     Let's fix this? (y)
 
-    Something
+    [1/1] Something
     With more details, so it's clearer to the user and even with extra lines
 
     MY_VARIABLE ? (default-value)
+
+    MY_VARIABLE: my-value
+
+    1 variables written to .env.
     """
 
   Scenario: I ignores the commented variables
@@ -80,9 +92,13 @@ Feature:
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
     Let's fix this? (y)
 
-    Something
+    [1/1] Something
 
     MY_VARIABLE ? (default-value)
+
+    MY_VARIABLE: my-value
+
+    1 variables written to .env.
     """
 
   Scenario: We do not require a block
@@ -99,6 +115,10 @@ Feature:
     Let's fix this? (y)
 
     MY_VARIABLE ? (default-value)
+
+    MY_VARIABLE: my-value
+
+    1 variables written to .env.
     """
 
   Scenario: It uses the package name from Symfony's blocks
@@ -129,12 +149,18 @@ Feature:
     It looks like you are missing some configuration (3 variables). I will help you to sort this out.
     Let's fix this? (y)
 
-    > symfony/framework-bundle
+    [1/2] > symfony/framework-bundle
 
     APP_ENV ? (dev)
     APP_SECRET ? (e84c863b4b602b0907db13261d7d4851)
 
-    > sroze/enqueue-bridge
+    [2/2] > sroze/enqueue-bridge
 
     ENQUEUE_DSN ? (something)
+
+    APP_ENV: my-value
+    APP_SECRET: e84c863b4b602b0907db13261d7d4851
+    ENQUEUE_DSN: something
+
+    3 variables written to .env.
     """

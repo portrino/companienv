@@ -4,22 +4,11 @@ namespace Companienv\DotEnv;
 
 class File
 {
-    private string $header;
-
-    /**
-     * @var Block[]
-     */
-    private array $blocks;
-
     /**
      * @param string $header
      * @param Block[] $blocks
      */
-    public function __construct(string $header = '', array $blocks = [])
-    {
-        $this->header = $header;
-        $this->blocks = $blocks;
-    }
+    public function __construct(private readonly string $header = '', private readonly array $blocks = []) {}
 
     /**
      * @return string
@@ -42,8 +31,6 @@ class File
      */
     public function getAllVariables(): array
     {
-        return array_reduce($this->blocks, function (array $carry, Block $block) {
-            return array_merge($carry, $block->getVariables());
-        }, []);
+        return array_reduce($this->blocks, fn(array $carry, Block $block) => array_merge($carry, $block->getVariables()), []);
     }
 }

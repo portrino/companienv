@@ -18,6 +18,8 @@ class FeatureContext implements Context
 
     private $companion;
 
+    private ?\Throwable $failure = null;
+
     public function __construct()
     {
         $this->fileSystem = new NativePhpFileSystem(getcwd());
@@ -32,10 +34,30 @@ class FeatureContext implements Context
     }
 
     /**
+     * @Given the file :path does not exist
+     */
+    public function theFileDoesNotExist($path)
+    {
+        if ($this->fileSystem->exists($path)) {
+            $this->fileSystem->delete($path);
+        }
+    }
+
+    /**
+     * @Then the file :path should exist
+     */
+    public function theFileShouldExist($path)
+    {
+        if (!$this->fileSystem->exists($path)) {
+            throw new \RuntimeException(sprintf('The file "%s" does not exist', $path));
+        }
+    }
+
+    /**
      * @When I run the companion with the following answers:
      * @When I run the companion
      */
-    public function iRunTheCompanionWithTheFollowingAnswers(TableNode $table = null)
+    public function iRunTheCompanionWithTheFollowingAnswers(?TableNode $table = null)
     {
         $this->companion = new Companion(
             $this->fileSystem,
@@ -46,6 +68,28 @@ class FeatureContext implements Context
         $this->companion->fillGaps();
 
         echo $this->interaction->getBuffer();
+    }
+
+    /**
+     * @When I run the companion expecting a failure with the following answers:
+     */
+    public function iRunTheCompanionExpectingAFailure(TableNode $table)
+    {
+        try {
+            $this->iRunTheCompanionWithTheFollowingAnswers($table);
+        } catch (\Throwable $failure) {
+            $this->failure = $failure;
+        }
+    }
+
+    /**
+     * @Then the companion should have failed with :message
+     */
+    public function theCompanionShouldHaveFailedWith($message)
+    {
+        if ($this->failure === null || !str_contains($this->failure->getMessage(), $message)) {
+            throw new \RuntimeException(sprintf('Expected a failure with "%s", got: %s', $message, $this->failure?->getMessage() ?? 'no failure'));
+        }
     }
 
     /**
@@ -60,6 +104,22 @@ class FeatureContext implements Context
             throw new \RuntimeException(sprintf(
                 'Found following instead: %s',
                 $found
+            ));
+        }
+    }
+
+    /**
+     * @Then the variable :name in :path should be :value
+     */
+    public function theVariableShouldBe($name, $path, $value)
+    {
+        $variables = (new \Symfony\Component\Dotenv\Dotenv())->parse($this->fileSystem->getContents($path), $path);
+
+        if (($variables[$name] ?? null) !== $value) {
+            throw new \RuntimeException(sprintf(
+                'Found %s instead, file contains: %s',
+                var_export($variables[$name] ?? null, true),
+                $this->fileSystem->getContents($path)
             ));
         }
     }

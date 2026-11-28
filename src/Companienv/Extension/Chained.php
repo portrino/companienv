@@ -10,17 +10,9 @@ use Companienv\Extension;
 class Chained implements Extension
 {
     /**
-     * @var Extension[]
-     */
-    private array $extensions;
-
-    /**
      * @param Extension[] $extensions
      */
-    public function __construct(array $extensions = [])
-    {
-        $this->extensions = $extensions;
-    }
+    public function __construct(private readonly array $extensions = []) {}
 
     /**
      * {@inheritdoc}

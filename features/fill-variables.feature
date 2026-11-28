@@ -153,3 +153,25 @@ Feature:
     """
     MY_VARIABLE=0
     """
+
+  Scenario: It keeps the values entered so far if the wizard is aborted
+    Given the file ".env.dist" contains:
+    """
+    ## Something
+    MY_VARIABLE=default-value
+    A_NEW_VARIABLE=
+    ANOTHER_VARIABLE=
+    """
+    And the file ".env" contains:
+    """
+    MY_VARIABLE=something-else
+    """
+    When I run the companion expecting a failure with the following answers:
+      | Let's fix this? (y) | y     |
+      | A_NEW_VARIABLE ?    | value |
+    Then the companion should have failed with "No answer for question"
+    And the file ".env" should contain:
+    """
+    MY_VARIABLE=something-else
+    A_NEW_VARIABLE=value
+    """

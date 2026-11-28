@@ -4,14 +4,7 @@ namespace Companienv\DotEnv;
 
 class Variable
 {
-    private string $name;
-    private ?string $value;
-
-    public function __construct(string $name, ?string $value = null)
-    {
-        $this->name = $name;
-        $this->value = $value;
-    }
+    public function __construct(private readonly string $name, private readonly ?string $value = null) {}
 
     public function getName(): string
     {
