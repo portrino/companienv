@@ -170,6 +170,19 @@ SSL_CERTIFICATE_CERTIFICATE_PATH=/runtime/keys/server.crt
 SSL_CERTIFICATE_DOMAIN_NAME=
 ```
 
+#### Key pairs and certificates in non-interactive mode (e.g. CI)
+
+Without interaction, the generation of the RSA key pair and the SSL certificate is confirmed automatically:
+
+- `rsa-pair` uses an empty pass phrase. The private key is still written in the encrypted PEM format, but anyone with
+  access to the file can use it. Tested with OpenSSL 3.5; older OpenSSL versions may require a pass phrase of at least
+  4 characters and fail.
+- `ssl-certificate` uses the current or `.env.dist` value of the domain variable; if it is empty, the certificate has
+  no common name (`CN`).
+- New keys or certificates are generated whenever the files are missing. If Companienv runs in a build or deployment
+  pipeline, make sure the files are kept between deployments (e.g. in a shared directory that is excluded from the
+  deployment), otherwise every deployment creates new keys and invalidates e.g. all issued tokens.
+
 ### `secret` extension
 
 Asks the given variables without echoing the input, e.g. for passwords or API tokens. The default of the `.env.dist`
