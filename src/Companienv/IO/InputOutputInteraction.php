@@ -40,8 +40,7 @@ class InputOutputInteraction implements Interaction
     public function askConfirmation(string $question, bool $default = true): bool
     {
         if ($this->usePrompts) {
-            // Prompts shows the selected default itself, so the "(y)" / "(yes)" hint at the end is removed.
-            return confirm(label: $this->label((string)preg_replace('/\s*\([^()]*\)\s*$/', '', strip_tags($question))), default: $default);
+            return confirm(label: self::confirmationLabel($question), default: $default);
         }
 
         return (bool)(new QuestionHelper())->ask($this->input, $this->output, new ConfirmationQuestion($question, $default));
@@ -50,7 +49,7 @@ class InputOutputInteraction implements Interaction
     public function ask(string $question, string $default = '', ?callable $validator = null): string
     {
         if ($this->usePrompts) {
-            return text(label: $this->label($question, $default), default: $default, validate: $validator);
+            return text(label: self::label($question, $default), default: $default, validate: $validator);
         }
 
         $symfonyQuestion = new Question($question, $default);
@@ -87,7 +86,7 @@ class InputOutputInteraction implements Interaction
     public function askHidden(string $question): string
     {
         if ($this->usePrompts) {
-            return password(label: $this->label($question));
+            return password(label: self::label($question));
         }
 
         return (string)(new QuestionHelper())->ask($this->input, $this->output, (new Question($question))->setHidden(true));
@@ -98,7 +97,7 @@ class InputOutputInteraction implements Interaction
         if ($this->usePrompts) {
             // The default is a placeholder, a prefilled value would filter the list down to the default.
             $answer = suggest(
-                label: $this->label($question, $default),
+                label: self::label($question, $default),
                 options: $suggestions,
                 placeholder: $default,
                 scroll: 10,
@@ -120,7 +119,7 @@ class InputOutputInteraction implements Interaction
     {
         if ($this->usePrompts) {
             return (string)number(
-                label: $this->label($question, $default),
+                label: self::label($question, $default),
                 default: $default,
                 required: $default === '',
                 validate: static fn(int|string $value): ?string => NumberValidator::error((string)$value, $min, $max),
@@ -220,7 +219,19 @@ class InputOutputInteraction implements Interaction
      * Prompts renders plain labels in a box and shows the default itself,
      * so console tags, a trailing "(default)" and the trailing " ?" of e.g. "DB_USER ? (root)" are removed.
      */
-    private function label(string $question, string $default = ''): string
+    /**
+     * @internal public for the tests only
+     */
+    public static function confirmationLabel(string $question): string
+    {
+        // Prompts shows the selected default itself, so a "(y)" / "(yes)" hint at the end is removed as well.
+        return self::label((string)preg_replace('/\s*\([^()]*\)\s*$/', '', strip_tags($question)));
+    }
+
+    /**
+     * @internal public for the tests only
+     */
+    public static function label(string $question, string $default = ''): string
     {
         $label = trim(strip_tags($question));
         $suffix = ' (' . $default . ')';

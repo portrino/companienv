@@ -2,6 +2,7 @@
 
 namespace Companienv\IO;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -11,6 +12,39 @@ use Symfony\Component\Console\Output\BufferedOutput;
  */
 final class InputOutputInteractionTest extends TestCase
 {
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function labels(): iterable
+    {
+        yield 'question with default' => ['<comment>DB_USER</comment> ? (root) ', 'root', 'DB_USER'];
+        yield 'question without default' => ['<comment>DB_NAME</comment> ? ', '', 'DB_NAME'];
+        yield 'default hint not matching the default' => ['<comment>DB_PASSWORD</comment> ? (****) ', '', 'DB_PASSWORD ? (****)'];
+        yield 'plain text' => ['Enter pass phrase to protect the keys: ', '', 'Enter pass phrase to protect the keys:'];
+    }
+
+    #[DataProvider('labels')]
+    public function testCleansUpLabelsForPrompts(string $question, string $default, string $expectedLabel): void
+    {
+        self::assertSame($expectedLabel, InputOutputInteraction::label($question, $default));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function confirmationLabels(): iterable
+    {
+        yield 'hint inside a tag' => ["<info>Let's fix this? (y) </info>", "Let's fix this?"];
+        yield 'variable with yes/no hint' => ['<comment>APP_DEBUG</comment> ? (no) ', 'APP_DEBUG'];
+        yield 'without hint' => ['Generate a new RSA key pair for JWT_PRIVATE, JWT_PUBLIC?', 'Generate a new RSA key pair for JWT_PRIVATE, JWT_PUBLIC?'];
+    }
+
+    #[DataProvider('confirmationLabels')]
+    public function testRemovesTheHintFromConfirmationLabels(string $question, string $expectedLabel): void
+    {
+        self::assertSame($expectedLabel, InputOutputInteraction::confirmationLabel($question));
+    }
+
     public function testAsksAndReturnsTheDefaultOnEnter(): void
     {
         $interaction = $this->interaction("\nmy-value\n");
