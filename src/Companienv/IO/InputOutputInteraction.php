@@ -11,6 +11,7 @@ use Symfony\Component\Console\Question\Question;
 
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\password;
+use function Laravel\Prompts\suggest;
 use function Laravel\Prompts\text;
 
 /**
@@ -65,6 +66,37 @@ class InputOutputInteraction implements Interaction
         }
 
         return (string)(new QuestionHelper())->ask($this->input, $this->output, (new Question($question))->setHidden(true));
+    }
+
+    public function askWithSuggestions(string $question, array $suggestions, string $default = ''): string
+    {
+        if ($this->usePrompts) {
+            // The default is a placeholder, a prefilled value would filter the list down to the default.
+            $answer = suggest(
+                label: $this->label($question, $default),
+                options: $suggestions,
+                placeholder: $default,
+                scroll: 10,
+                hint: 'Pick with the arrow keys or type any other value.',
+            );
+
+            return $answer !== '' ? $answer : $default;
+        }
+
+        $this->writeln(self::suggestionList($suggestions));
+        $answer = (new QuestionHelper())->ask($this->input, $this->output, (new Question($question, $default))->setAutocompleterValues($suggestions));
+
+        return (string)$answer;
+    }
+
+    /**
+     * @param list<string> $suggestions
+     *
+     * @return list<string>
+     */
+    public static function suggestionList(array $suggestions): array
+    {
+        return array_map(static fn(string $suggestion): string => '  - ' . $suggestion, $suggestions);
     }
 
     public function writeln(array|string $messageOrMessages): void

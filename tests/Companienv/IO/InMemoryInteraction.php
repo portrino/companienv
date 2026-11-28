@@ -46,6 +46,11 @@ class InMemoryInteraction implements Interaction
         return $this->ask($question);
     }
 
+    public function askWithSuggestions(string $question, array $suggestions, string $default = ''): string
+    {
+        return $this->ask($question, $default);
+    }
+
     public function writeln(array|string $messageOrMessages): void
     {
         if (!is_array($messageOrMessages)) {

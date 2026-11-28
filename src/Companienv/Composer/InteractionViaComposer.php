@@ -2,6 +2,7 @@
 
 namespace Companienv\Composer;
 
+use Companienv\IO\InputOutputInteraction;
 use Companienv\IO\Interaction;
 use Composer\IO\IOInterface;
 
@@ -43,6 +44,15 @@ class InteractionViaComposer implements Interaction
         }
 
         return (string)$this->io->askAndHideAnswer($question);
+    }
+
+    public function askWithSuggestions(string $question, array $suggestions, string $default = ''): string
+    {
+        if ($this->io->isInteractive()) {
+            $this->writeln(InputOutputInteraction::suggestionList($suggestions));
+        }
+
+        return $this->ask($question, $default);
     }
 
     public function writeln(array|string $messageOrMessages): void

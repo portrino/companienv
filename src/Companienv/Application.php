@@ -3,6 +3,7 @@
 namespace Companienv;
 
 use Companienv\Extension\Chained;
+use Companienv\Extension\Choice;
 use Companienv\Extension\FileToPropagate;
 use Companienv\Extension\OnlyIf;
 use Companienv\Extension\RsaKeys;
@@ -91,6 +92,7 @@ class Application extends ConsoleApplication
             new RsaKeys(),
             new FileToPropagate(),
             new Secret(),
+            new Choice(),
             new AskVariableValues(),
         ];
     }

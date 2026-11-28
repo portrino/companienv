@@ -103,6 +103,11 @@ final class SecretTest extends TestCase
                 return array_shift($this->hiddenAnswers) ?? throw new \LogicException('Unexpected question: ' . $question);
             }
 
+            public function askWithSuggestions(string $question, array $suggestions, string $default = ''): string
+            {
+                return $default;
+            }
+
             public function writeln(array|string $messageOrMessages): void {}
         };
 

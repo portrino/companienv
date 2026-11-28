@@ -118,6 +118,7 @@ AND_OTHER_VARIABLES=
 - [RSA keys](#rsa-pair-extension)
 - [SSL certificate](#ssl-certificate-extension)
 - [Secret](#secret-extension)
+- [Choice](#choice-extension)
 
 ### `only-if` extension
 
@@ -182,6 +183,18 @@ DATABASE_PASSWORD=
 API_TOKEN=
 ```
 
+### `choice` extension
+
+Suggests the given values, e.g. the possible contexts or environments. In a terminal they are shown as a list to pick
+from with the arrow keys, otherwise they are listed above the question. Any other value can be entered as well, and
+pressing enter keeps the current or default value. The values are separated by spaces and must not contain spaces
+or `)` themselves.
+
+```yaml
+#+choice(TYPO3_CONTEXT):(Production Development/Staging Development/Local)
+TYPO3_CONTEXT=Development/Local
+```
+
 ## Your own extensions
 
 You can easily create and use your own extensions with Companienv. In order to do so, you'll have to start Companienv 
@@ -205,8 +218,12 @@ $application->run();
 - Values containing special characters are written in single quotes (`'it'"'"'s'` for a single quote), so they are
   stored exactly as entered.
 - The `Companienv\DotEnvEditor` classes have been removed, values are read with `symfony/dotenv` only.
-- `Companienv\IO\Interaction` has a new method `askHidden()`, custom implementations have to add it.
+- `Companienv\IO\Interaction` has the new methods `askHidden()` and `askWithSuggestions()`, custom implementations
+  have to add them.
 - Secrets have to be marked with the new [`secret` extension](#secret-extension) to be asked without echoing them.
+- Values can be suggested with the new [`choice` extension](#choice-extension).
+- Attributes with several mappings, e.g. `#+only-if(FOO):(BAR=true BAZ=true)`, now keep all of them instead of only
+  the last one.
 - Each block title shows the progress, e.g. `[2/5] Database`.
 - In a terminal the questions are rendered with [`laravel/prompts`](https://github.com/laravel/prompts); without a
   terminal (piped input, CI) and on Windows without WSL plain `symfony/console` questions are used as before.

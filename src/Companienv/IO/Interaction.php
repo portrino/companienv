@@ -14,6 +14,13 @@ interface Interaction
     public function askHidden(string $question): string;
 
     /**
+     * Asks with a list of suggested values; any other value can be entered as well, an empty answer returns the default.
+     *
+     * @param list<string> $suggestions
+     */
+    public function askWithSuggestions(string $question, array $suggestions, string $default = ''): string;
+
+    /**
      * @param string|string[] $messageOrMessages
      */
     public function writeln(array|string $messageOrMessages): void;

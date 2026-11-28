@@ -148,6 +148,14 @@ class Companion
     }
 
     /**
+     * @param list<string> $suggestions
+     */
+    public function askWithSuggestions(string $question, array $suggestions, string $default = ''): string
+    {
+        return $this->interaction->askWithSuggestions($question, $suggestions, $default);
+    }
+
+    /**
      * @param string|string[] $messageOrMessages
      */
     public function writeln(array|string $messageOrMessages): void

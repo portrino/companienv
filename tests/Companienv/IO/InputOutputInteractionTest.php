@@ -32,7 +32,17 @@ final class InputOutputInteractionTest extends TestCase
         self::assertFalse($interaction->askConfirmation("Let's fix this? (y) "));
     }
 
-    private function interaction(string $keystrokes): InputOutputInteraction
+    public function testListsTheSuggestionsAndAcceptsTheDefaultOrAnyOtherValue(): void
+    {
+        $output = new BufferedOutput();
+        $interaction = $this->interaction("\nDevelopment/Local/AB\n", $output);
+
+        self::assertSame('Production', $interaction->askWithSuggestions('CONTEXT ? (Production) ', ['Production', 'Development/Local'], 'Production'));
+        self::assertSame('Development/Local/AB', $interaction->askWithSuggestions('CONTEXT ? ', ['Production', 'Development/Local']));
+        self::assertStringContainsString("  - Production\n  - Development/Local\n", $output->fetch());
+    }
+
+    private function interaction(string $keystrokes, BufferedOutput $output = new BufferedOutput()): InputOutputInteraction
     {
         $stream = fopen('php://memory', 'r+');
         self::assertIsResource($stream);
@@ -41,6 +51,6 @@ final class InputOutputInteractionTest extends TestCase
         $input = new ArrayInput([]);
         $input->setStream($stream);
 
-        return new InputOutputInteraction($input, new BufferedOutput(), false);
+        return new InputOutputInteraction($input, $output, false);
     }
 }
