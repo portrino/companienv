@@ -2,6 +2,7 @@
 
 namespace Companienv;
 
+use Companienv\Extension\Boolean;
 use Companienv\Extension\Chained;
 use Companienv\Extension\Choice;
 use Companienv\Extension\FileToPropagate;
@@ -95,6 +96,7 @@ class Application extends ConsoleApplication
             new Secret(),
             new Choice(),
             new Number(),
+            new Boolean(),
             new AskVariableValues(),
         ];
     }

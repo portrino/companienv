@@ -42,6 +42,15 @@ final class InputOutputInteractionTest extends TestCase
         self::assertStringContainsString("  - Production\n  - Development/Local\n", $output->fetch());
     }
 
+    public function testUsesTheGivenConfirmationDefault(): void
+    {
+        $interaction = $this->interaction("\n\ny\n");
+
+        self::assertFalse($interaction->askConfirmation('FEATURE ? (no) ', false));
+        self::assertTrue($interaction->askConfirmation('FEATURE ? (yes) ', true));
+        self::assertTrue($interaction->askConfirmation('FEATURE ? (no) ', false));
+    }
+
     public function testAsksANumberAgainUntilItIsValid(): void
     {
         $output = new BufferedOutput();

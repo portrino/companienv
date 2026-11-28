@@ -132,9 +132,9 @@ class Companion
         return $variablesInFile;
     }
 
-    public function askConfirmation(string $question): bool
+    public function askConfirmation(string $question, bool $default = true): bool
     {
-        return $this->interaction->askConfirmation($question);
+        return $this->interaction->askConfirmation($question, $default);
     }
 
     public function ask(string $question, string $default = ''): string

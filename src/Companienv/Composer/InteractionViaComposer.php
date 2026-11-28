@@ -16,15 +16,15 @@ class InteractionViaComposer implements Interaction
         $this->io = $io;
     }
 
-    public function askConfirmation(string $question): bool
+    public function askConfirmation(string $question, bool $default = true): bool
     {
         if (!$this->io->isInteractive()) {
-            $this->writeln('Automatically confirmed in non-interactive mode');
+            $this->writeln($default ? 'Automatically confirmed in non-interactive mode' : 'Automatically declined in non-interactive mode');
 
-            return true;
+            return $default;
         }
 
-        return $this->io->askConfirmation($question);
+        return $this->io->askConfirmation($question, $default);
     }
 
     public function ask(string $question, string $default = ''): string

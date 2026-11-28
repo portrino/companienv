@@ -36,13 +36,14 @@ class InputOutputInteraction implements Interaction
         }
     }
 
-    public function askConfirmation(string $question): bool
+    public function askConfirmation(string $question, bool $default = true): bool
     {
         if ($this->usePrompts) {
-            return confirm(label: $this->label($question, 'y'), default: true);
+            // Prompts shows the selected default itself, so the "(y)" / "(yes)" hint at the end is removed.
+            return confirm(label: (string)preg_replace('/\s*\([^()]*\)$/', '', $this->label($question)), default: $default);
         }
 
-        return (bool)(new QuestionHelper())->ask($this->input, $this->output, new ConfirmationQuestion($question, true));
+        return (bool)(new QuestionHelper())->ask($this->input, $this->output, new ConfirmationQuestion($question, $default));
     }
 
     public function ask(string $question, string $default = ''): string

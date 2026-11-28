@@ -21,9 +21,11 @@ class InMemoryInteraction implements Interaction
         $this->answers = $answers;
     }
 
-    public function askConfirmation(string $question): bool
+    public function askConfirmation(string $question, bool $default = true): bool
     {
-        return (bool)$this->ask($question);
+        $answer = strtolower(trim($this->ask($question)));
+
+        return $answer === '' ? $default : in_array($answer, ['y', 'yes', 'true', '1'], true);
     }
 
     public function ask(string $question, string $default = ''): string

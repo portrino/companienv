@@ -84,7 +84,7 @@ final class SecretTest extends TestCase
              */
             public function __construct(private array $hiddenAnswers, private array $expectedQuestions) {}
 
-            public function askConfirmation(string $question): bool
+            public function askConfirmation(string $question, bool $default = true): bool
             {
                 return true;
             }

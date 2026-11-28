@@ -120,6 +120,7 @@ AND_OTHER_VARIABLES=
 - [Secret](#secret-extension)
 - [Choice](#choice-extension)
 - [Number](#number-extension)
+- [Boolean](#boolean-extension)
 
 ### `only-if` extension
 
@@ -221,6 +222,18 @@ DB_PORT=
 REDIS_PORT=6379
 ```
 
+### `boolean` extension
+
+Asks yes or no and writes the answer in the (lower-case) notation of the default: `true`/`false`, `1`/`0`, `yes`/`no`
+or `on`/`off`. Without a default, `true`/`false` is written. Works well together with the
+[`only-if` extension](#only-if-extension). An invalid default is reported before anything is asked.
+
+```yaml
+#+boolean(INTERCOM_ENABLED APP_DEBUG)
+INTERCOM_ENABLED=false
+APP_DEBUG=1
+```
+
 ## Your own extensions
 
 You can easily create and use your own extensions with Companienv. In order to do so, you'll have to start Companienv 
@@ -244,11 +257,11 @@ $application->run();
 - Values containing special characters are written in single quotes (`'it'"'"'s'` for a single quote), so they are
   stored exactly as entered.
 - The `Companienv\DotEnvEditor` classes have been removed, values are read with `symfony/dotenv` only.
-- `Companienv\IO\Interaction` has the new methods `askHidden()`, `askWithSuggestions()` and `askNumber()`, custom
-  implementations have to add them.
+- `Companienv\IO\Interaction` has the new methods `askHidden()`, `askWithSuggestions()` and `askNumber()`, and
+  `askConfirmation()` got a `$default` parameter; custom implementations have to add them.
 - Secrets have to be marked with the new [`secret` extension](#secret-extension) to be asked without echoing them.
 - Values can be suggested with the new [`choice` extension](#choice-extension), numbers validated with the new
-  [`number` extension](#number-extension).
+  [`number` extension](#number-extension), flags asked as yes/no with the new [`boolean` extension](#boolean-extension).
 - Attributes with several mappings, e.g. `#+only-if(FOO):(BAR=true BAZ=true)`, now keep all of them instead of only
   the last one.
 - Each block title shows the progress, e.g. `[2/5] Database`.
