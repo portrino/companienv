@@ -3,7 +3,6 @@
 namespace Companienv\DotEnv;
 
 use Companienv\IO\FileSystem\FileSystem;
-use Symfony\Component\Dotenv\Dotenv;
 
 class Parser
 {
@@ -13,8 +12,8 @@ class Parser
 
         /** @var Block|null $block */
         $block = null;
-        foreach (explode("\n", $fileSystem->getContents($path)) as $number => $line) {
-            $line = trim($line);
+        foreach ((new Lexer())->entries($fileSystem->getContents($path), $path) as $number => $entry) {
+            $line = trim($entry['raw']);
             if ($line === '') {
                 continue;
             }
@@ -33,19 +32,15 @@ class Parser
                         $block->appendToDescription(trim($line, '# '));
                     }
                 }
-            } elseif (false !== ($firstEquals = strpos($line, '='))) {
+            } elseif ($entry['name'] !== null) {
                 if ($block === null) {
                     $blocks[] = $block = new Block();
                 }
 
-                $parsedLine = (new Dotenv())->parse($line);
-                $name = (string)key($parsedLine);
-                $value = (string)current($parsedLine);
-
-                $block->addVariable(new Variable($name, $value));
+                $block->addVariable(new Variable($entry['name'], (string)$entry['value']));
             } else {
                 throw new \InvalidArgumentException(sprintf(
-                    'The line %d of the file %s is invalid: %s',
+                    'The entry %d of the file %s is invalid: %s',
                     $number,
                     $path,
                     $line

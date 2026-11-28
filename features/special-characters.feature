@@ -3,7 +3,7 @@ Feature:
   As a developer
   I want values with quotes, hashes and backslashes to survive a rewrite of the .env file
 
-  Scenario: Quoted values containing a hash are not treated as inline comments
+  Scenario: Existing values containing a hash are kept unchanged
     Given the file ".env.dist" contains:
     """
     ## Something
@@ -30,10 +30,10 @@ Feature:
     Then the file ".env" should contain:
     """
     SINGLE_QUOTED='pa#ss word'
-    DOUBLE_QUOTED='pa#ss'
-    WITH_APOSTROPHE='it'"'"'s#secret'
-    UNQUOTED='pa#ss'
-    PASSWORD='A*fv5~KB4m#2Z$_!2iTpn]Wm'
+    DOUBLE_QUOTED="pa#ss"
+    WITH_APOSTROPHE="it's#secret"
+    UNQUOTED=pa#ss
+    PASSWORD=A*fv5~KB4m#2Z$_!2iTpn]Wm
     A_NEW_VARIABLE=value
     OTHER_VARIABLE=other
     """
@@ -100,3 +100,29 @@ Feature:
     DB_USER='y="7'"'"'\n'
     """
     And the variable "DB_PASSWORD" in ".env" should be "A*fv5~KB4m#2Z$_!2iTpn]Wm"
+
+  Scenario: Multiline values in the .env.dist and .env are read and kept
+    Given the file ".env.dist" contains:
+    """
+    ## Something
+    CERTIFICATE="-----BEGIN-----
+    abc#def
+    -----END-----"
+    A_NEW_VARIABLE=
+    """
+    And the file ".env" contains:
+    """
+    CERTIFICATE="-----BEGIN-----
+    A_NEW_VARIABLE=fake
+    -----END-----"
+    """
+    When I run the companion with the following answers:
+      | Let's fix this? (y) | y     |
+      | A_NEW_VARIABLE ?    | value |
+    Then the file ".env" should contain:
+    """
+    CERTIFICATE="-----BEGIN-----
+    A_NEW_VARIABLE=fake
+    -----END-----"
+    A_NEW_VARIABLE=value
+    """

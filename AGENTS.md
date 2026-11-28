@@ -18,7 +18,7 @@ Composer puts its folders under `.build/` (`.build/vendor`, `.build/bin`), not u
 
 - Behat uses the real filesystem in the repo root and deletes `.env` and `.env.dist` there before each scenario. Never keep a real `.env` in the project root.
 - Supported versions: PHP 8.3–8.5 and Symfony 7.4 or 8.x. CI tests only PHP 8.3 and 8.4, because phpspec doesn't support PHP 8.5 yet.
-- `src/Companienv/DotEnvEditor/` is a vendored copy of `jackiedo/dotenv-editor`, kept to reduce dependencies. Change it here; don't add that package back as a dependency.
+- Read `.env` values only with `symfony/dotenv` (`Dotenv::parse()`); never add a custom value parser. `DotEnv\Lexer` only splits a file into entries (by asking symfony/dotenv where an entry ends), and `DotEnv\Writer` changes just the one entry and verifies the result with symfony/dotenv before anything is written.
 - Autoloading is PSR-0 (`Companienv\` maps to `src/`, and the test helpers map to `tests/`).
 
 ## Testing

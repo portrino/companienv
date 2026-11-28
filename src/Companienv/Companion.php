@@ -6,10 +6,7 @@ use Companienv\DotEnv\Block;
 use Companienv\DotEnv\File;
 use Companienv\DotEnv\MissingVariable;
 use Companienv\DotEnv\Parser;
-use Companienv\DotEnvEditor\DotenvReader;
-use Companienv\DotEnvEditor\DotenvWriter;
-use Companienv\DotEnvEditor\Workers\Formatters\Formatter;
-use Companienv\DotEnvEditor\Workers\Parsers\ParserV3;
+use Companienv\DotEnv\Writer;
 use Companienv\IO\FileSystem\FileSystem;
 use Companienv\IO\Interaction;
 use Symfony\Component\Dotenv\Dotenv;
@@ -90,43 +87,9 @@ class Companion
 
     private function writeVariable(string $name, ?string $value = null): void
     {
-        if (!$this->fileSystem->exists($this->envFileName)) {
-            $this->fileSystem->write($this->envFileName, '');
-        }
+        $contents = $this->fileSystem->exists($this->envFileName) ? $this->fileSystem->getContents($this->envFileName) : '';
 
-        $variablesInFileHash = $this->getDefinedVariablesHash();
-
-        $writer = new DotenvWriter(new Formatter());
-        $reader = (new DotenvReader(new ParserV3()))->load($this->envFileName);
-
-        foreach ($reader->entries(true) as $entry) {
-            if (isset($entry['parsed_data'])) {
-                switch ($entry['parsed_data']['type']) {
-                    case 'comment':
-                        $writer->appendComment($entry['parsed_data']['comment']);
-                        break;
-                    case 'empty':
-                        $writer->appendEmpty();
-                        break;
-                    case 'setter':
-                        $writer->appendSetter(
-                            $entry['parsed_data']['key'],
-                            $entry['parsed_data']['value'],
-                            $entry['parsed_data']['comment'],
-                            $entry['parsed_data']['export']
-                        );
-                        break;
-                }
-            }
-        }
-
-        if (isset($variablesInFileHash[$name])) {
-            $writer->updateSetter($name, $value);
-        } else {
-            $writer->appendSetter($name, $value);
-        }
-
-        $this->fileSystem->write($this->envFileName, $writer->getBufferAsString());
+        $this->fileSystem->write($this->envFileName, (new Writer())->withVariable($contents, $name, (string)$value, $this->envFileName));
     }
 
     /**

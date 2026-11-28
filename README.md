@@ -188,5 +188,4 @@ $application->run();
 
 This project is inspired by and based on these amazing open-source projects:
 
-- [`jackiedo/dotenv-editor`](https://github.com/JackieDo/Laravel-Dotenv-Editor)
 - [`sroze/companienv`](https://github.com/sroze/companienv)
