@@ -12,7 +12,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
-      | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     MY_VARIABLE=my-value
@@ -33,7 +32,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y) | y     |
       | A_NEW_VARIABLE ?    | value |
-      | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     MY_VARIABLE=something-else
@@ -53,7 +51,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) |          |
-      | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     MY_VARIABLE=
@@ -71,7 +68,6 @@ Feature:
     """
     When I run the companion with the following answers:
       | Let's fix this? (y) | y        |
-      | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     EMPTY_VARIABLE=
@@ -89,7 +85,6 @@ Feature:
     """
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
-      | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     MY_VARIABLE=0
@@ -108,7 +103,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)        | y       |
       | A_BASE64_VALUE ? (abc123=) | abc123= |
-      | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     A_BASE64_VALUE=abc123=
@@ -123,7 +117,6 @@ Feature:
     When I run the companion with the following answers:
         | Let's fix this? (y) | y                       |
         | MY_VARIABLE ?       | Some string with spaces |
-        | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     MY_VARIABLE='Some string with spaces'
@@ -138,7 +131,6 @@ Feature:
     When I run the companion with the following answers:
         | Let's fix this? (y) | y                              |
         | MY_VARIABLE ?       | S0me$Value"With^Sp3cial&Chars% |
-        | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     MY_VARIABLE='S0me$Value"With^Sp3cial&Chars%'
@@ -157,28 +149,29 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)        | y       |
       | MY_VARIABLE ? (0)          | 0       |
-      | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     MY_VARIABLE=0
     """
 
-  Scenario: It writes nothing if the summary is not confirmed
+  Scenario: It keeps the values entered so far if the wizard is aborted
     Given the file ".env.dist" contains:
     """
     ## Something
     MY_VARIABLE=default-value
     A_NEW_VARIABLE=
+    ANOTHER_VARIABLE=
     """
     And the file ".env" contains:
     """
     MY_VARIABLE=something-else
     """
-    When I run the companion with the following answers:
-      | Let's fix this? (y)             | y     |
-      | A_NEW_VARIABLE ?                | value |
-      | Write these values to .env? (y) | n     |
-    Then the file ".env" should contain:
+    When I run the companion expecting a failure with the following answers:
+      | Let's fix this? (y) | y     |
+      | A_NEW_VARIABLE ?    | value |
+    Then the companion should have failed with "No answer for question"
+    And the file ".env" should contain:
     """
     MY_VARIABLE=something-else
+    A_NEW_VARIABLE=value
     """

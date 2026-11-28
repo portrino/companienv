@@ -57,7 +57,6 @@ final class NumberTest extends TestCase
         $this->companion("#+number(DB_PORT):(1 65535)\nDB_PORT=3306", new InMemoryInteraction([
             "Let's fix this? (y)" => 'y',
             'DB_PORT ? (3306)' => '3307',
-            'Write these values to .env? (y)' => 'y',
         ]))->fillGaps();
 
         self::assertSame("DB_PORT=3307\n", file_get_contents($this->directory . '/.env'));

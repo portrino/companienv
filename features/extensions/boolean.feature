@@ -19,7 +19,6 @@ Feature:
       | APP_DEBUG ? (yes)           | n   |
       | CACHE_ENABLED ? (yes)       |     |
       | NEW_FEATURE ? (no)          | y   |
-      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     INTERCOM_ENABLED=true
@@ -44,7 +43,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)               | y      |
       | INTERCOM_APPLICATION_ID ? (none)  | app-id |
-      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     INTERCOM_ENABLED=true

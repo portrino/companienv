@@ -13,7 +13,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y) | y    |
       | DB_PORT ? (3306)    | 3306 |
-      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     DB_PORT=3306
@@ -31,7 +30,6 @@ Feature:
       | Let's fix this? (y) | y    |
       | DB_PORT ?           | 3307 |
       | REDIS_PORT ? (6379) | 6380 |
-      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     DB_PORT=3307

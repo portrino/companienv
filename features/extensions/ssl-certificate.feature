@@ -18,7 +18,6 @@ Feature:
       | Let's fix this? (y)                                                                                                  | y                 |
       | Generate a self-signed SSL certificate for SSL_PRIVATE_KEY_PATH, SSL_CERTIFICATE_PATH, SSL_DOMAIN_NAME? (y) | y |
       | Domain name of the SSL certificate: (example.ddev.site) | example.ddev.site |
-      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     SSL_PRIVATE_KEY_PATH=.build/companienv-behat-server.key

@@ -13,7 +13,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)                  | y                 |
       | TYPO3_CONTEXT ? (Development/Local)  | Development/Local |
-      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     TYPO3_CONTEXT=Development/Local
@@ -29,7 +28,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y) | y                    |
       | TYPO3_CONTEXT ?     | Development/Local/AB |
-      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     TYPO3_CONTEXT=Development/Local/AB

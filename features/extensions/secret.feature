@@ -14,7 +14,6 @@ Feature:
       | Let's fix this? (y)     | y                        |
       | DB_PASSWORD ?           | A*fv5~KB4m#2Z$_!2iTpn]Wm |
       | DB_PASSWORD (repeat) ?  | A*fv5~KB4m#2Z$_!2iTpn]Wm |
-      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     DB_PASSWORD='A*fv5~KB4m#2Z$_!2iTpn]Wm'
@@ -32,7 +31,6 @@ Feature:
       | Let's fix this? (y)      | y    |
       | DB_USER ? (root)         | root |
       | DB_PASSWORD ? (changeme) |      |
-      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (2 variables). I will help you to sort this out.
@@ -46,7 +44,6 @@ Feature:
     DB_USER: root
     DB_PASSWORD: ****
 
-    Write these values to .env? (y)
     2 variables written to .env.
     """
     And the file ".env" should contain:
@@ -70,7 +67,6 @@ Feature:
       | Let's fix this? (y)                                                                                    | y        |
       | Generate a new RSA key pair for JWT_PRIVATE_KEY_PATH, JWT_PUBLIC_KEY_PATH, JWT_PRIVATE_KEY_PASS_PHRASE? (y) | y        |
       | Enter pass phrase to protect the keys:                                                                 | test1234 |
-      | Write these values to .env? (y)                                                                        | y        |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (3 variables). I will help you to sort this out.
@@ -86,7 +82,6 @@ Feature:
     JWT_PUBLIC_KEY_PATH: .build/companienv-behat-public.pem
     JWT_PRIVATE_KEY_PASS_PHRASE: ****
 
-    Write these values to .env? (y)
     3 variables written to .env.
     """
     And the file ".env" should contain:

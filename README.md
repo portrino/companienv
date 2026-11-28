@@ -253,9 +253,8 @@ $application->run();
 
 ## Upgrading to the next major version
 
-- The entered values are no longer written one by one: at the end, Companienv shows a summary of all values (secrets
-  and the pass phrase of an `rsa-pair` masked) and writes them at once after the confirmation. Aborting the wizard (e.g. with ctrl+c) writes nothing.
-  Files created by extensions, such as generated keys, are still created right away.
+- At the end, Companienv shows a summary of the values written in this run (secrets and the pass phrase of an
+  `rsa-pair` masked). Each value is still written right away, so an aborted wizard keeps the values entered so far.
 - Existing lines of the `.env` file are no longer reformatted: only the entry of the variable being set is changed or
   appended, and the result is verified with `symfony/dotenv` before it is written.
 - Values containing special characters are written in single quotes (`'it'"'"'s'` for a single quote), so they are

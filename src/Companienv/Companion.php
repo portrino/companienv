@@ -20,9 +20,9 @@ class Companion
     private string $envFileName;
 
     /**
-     * @var array<string, string> values entered in this run, written after the final confirmation
+     * @var array<string, string> values written in this run, shown in the summary at the end
      */
-    private array $pendingValues = [];
+    private array $writtenValues = [];
 
     /**
      * @var array<string, true>
@@ -68,7 +68,7 @@ class Companion
             $this->fillBlockGaps($block, $missingVariables, sprintf('[%d/%d] ', $index + 1, count($blocks)));
         }
 
-        $this->writePendingValues();
+        $this->showWrittenValues();
     }
 
     /**
@@ -86,7 +86,10 @@ class Companion
 
         foreach ($block->getVariables() as $variable) {
             if (isset($missingVariables[$variable->getName()])) {
-                $this->pendingValues[$variable->getName()] = (string)$this->extension->getVariableValue($this, $block, $variable);
+                $value = (string)$this->extension->getVariableValue($this, $block, $variable);
+                // Written right away, so an aborted wizard keeps the values entered so far.
+                $this->writeVariable($variable->getName(), $value);
+                $this->writtenValues[$variable->getName()] = $value;
                 if ($block->getAttribute('secret', $variable) !== null) {
                     $this->secretNames[$variable->getName()] = true;
                 }
@@ -98,34 +101,28 @@ class Companion
         }
     }
 
-    /**
-     * Shows all entered values (secrets masked) and writes them at once after the confirmation.
-     */
-    private function writePendingValues(): void
+    private function writeVariable(string $name, string $value): void
     {
-        if ($this->pendingValues === []) {
+        $contents = $this->fileSystem->exists($this->envFileName) ? $this->fileSystem->getContents($this->envFileName) : '';
+
+        $this->fileSystem->write($this->envFileName, (new Writer())->withVariable($contents, $name, $value, $this->envFileName));
+    }
+
+    /**
+     * Summarises the values written in this run, secrets masked.
+     */
+    private function showWrittenValues(): void
+    {
+        if ($this->writtenValues === []) {
             return;
         }
 
         $rows = [];
-        foreach ($this->pendingValues as $name => $value) {
+        foreach ($this->writtenValues as $name => $value) {
             $rows[] = [$name, isset($this->secretNames[$name]) && $value !== '' ? '****' : $value];
         }
         $this->interaction->table(['Variable', 'Value'], $rows);
-
-        if (!$this->askConfirmation(sprintf('<info>Write these values to %s? (y) </info>', $this->envFileName))) {
-            $this->interaction->writeln(['', sprintf('<comment>Nothing has been written to %s.</comment>', $this->envFileName), '']);
-
-            return;
-        }
-
-        $contents = $this->fileSystem->exists($this->envFileName) ? $this->fileSystem->getContents($this->envFileName) : '';
-        foreach ($this->pendingValues as $name => $value) {
-            $contents = (new Writer())->withVariable($contents, $name, $value, $this->envFileName);
-        }
-        $this->fileSystem->write($this->envFileName, $contents);
-
-        $this->interaction->writeln(sprintf('<info>%d variables written to %s.</info>', count($this->pendingValues), $this->envFileName));
+        $this->interaction->writeln(sprintf('<info>%d variables written to %s.</info>', count($this->writtenValues), $this->envFileName));
     }
 
     /**
@@ -160,8 +157,7 @@ class Companion
             $variablesInFile = $dotEnv->parse($this->fileSystem->getContents($this->envFileName), $this->envFileName);
         }
 
-        // Values entered in this run are only written at the end, but count as defined already.
-        return [...$variablesInFile, ...$this->pendingValues];
+        return $variablesInFile;
     }
 
     public function askConfirmation(string $question, bool $default = true): bool

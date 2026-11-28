@@ -12,7 +12,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
-      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
@@ -24,7 +23,6 @@ Feature:
 
     MY_VARIABLE: my-value
 
-    Write these values to .env? (y)
     1 variables written to .env.
     """
 
@@ -38,7 +36,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
-      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
@@ -51,7 +48,6 @@ Feature:
 
     MY_VARIABLE: my-value
 
-    Write these values to .env? (y)
     1 variables written to .env.
     """
 
@@ -66,7 +62,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
-      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
@@ -79,7 +74,6 @@ Feature:
 
     MY_VARIABLE: my-value
 
-    Write these values to .env? (y)
     1 variables written to .env.
     """
 
@@ -93,7 +87,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
-      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
@@ -105,7 +98,6 @@ Feature:
 
     MY_VARIABLE: my-value
 
-    Write these values to .env? (y)
     1 variables written to .env.
     """
 
@@ -117,7 +109,6 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
-      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
@@ -127,7 +118,6 @@ Feature:
 
     MY_VARIABLE: my-value
 
-    Write these values to .env? (y)
     1 variables written to .env.
     """
 
@@ -154,7 +144,6 @@ Feature:
       | APP_ENV ? (dev) | my-value |
       | APP_SECRET ? (e84c863b4b602b0907db13261d7d4851) | e84c863b4b602b0907db13261d7d4851 |
       | ENQUEUE_DSN ? (something) | something |
-      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (3 variables). I will help you to sort this out.
@@ -173,6 +162,5 @@ Feature:
     APP_SECRET: e84c863b4b602b0907db13261d7d4851
     ENQUEUE_DSN: something
 
-    Write these values to .env? (y)
     3 variables written to .env.
     """
