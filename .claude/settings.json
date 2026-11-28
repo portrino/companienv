@@ -3,6 +3,32 @@
     "commit": "",
     "pr": ""
   },
+  "enabledMcpjsonServers": [
+    "sloppy"
+  ],
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && sed \"s#$CLAUDE_PROJECT_DIR#/var/www/html#g\" | ddev php ./.build/bin/sloppy hook post-edit"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && sed \"s#$CLAUDE_PROJECT_DIR#/var/www/html#g\" | ddev php ./.build/bin/sloppy hook stop"
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "allow": [
       "Bash(ddev exec *)",

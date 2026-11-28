@@ -1,8 +1,11 @@
 {
   "mcpServers": {
     "sloppy": {
-      "command": "ddev",
-      "args": ["php", "./.build/bin/sloppy-mcp"]
+      "command": "sh",
+      "args": [
+        "-c",
+        "sed -u \"s#$PWD#/var/www/html#g\" | ddev php ./.build/bin/sloppy-mcp"
+      ]
     }
   }
 }
