@@ -45,7 +45,7 @@ class InputOutputInteraction implements Interaction
     {
         if ($this->usePrompts) {
             // Prompts shows the selected default itself, so the "(y)" / "(yes)" hint at the end is removed.
-            return confirm(label: (string)preg_replace('/\s*\([^()]*\)$/', '', $this->label($question)), default: $default);
+            return confirm(label: $this->label((string)preg_replace('/\s*\([^()]*\)\s*$/', '', strip_tags($question))), default: $default);
         }
 
         return (bool)(new QuestionHelper())->ask($this->input, $this->output, new ConfirmationQuestion($question, $default));

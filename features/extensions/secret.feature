@@ -54,3 +54,44 @@ Feature:
     DB_USER=root
     DB_PASSWORD=changeme
     """
+
+  Scenario: It masks the pass phrase of an RSA key pair in the summary
+    Given the file ".env.dist" contains:
+    """
+    ## JWT
+    #+rsa-pair(JWT_PRIVATE_KEY_PATH JWT_PUBLIC_KEY_PATH JWT_PRIVATE_KEY_PASS_PHRASE)
+    JWT_PRIVATE_KEY_PATH=.build/companienv-behat-private.pem
+    JWT_PUBLIC_KEY_PATH=.build/companienv-behat-public.pem
+    JWT_PRIVATE_KEY_PASS_PHRASE=
+    """
+    And the file ".build/companienv-behat-private.pem" does not exist
+    And the file ".build/companienv-behat-public.pem" does not exist
+    When I run the companion with the following answers:
+      | Let's fix this? (y)                                                                                    | y        |
+      | Generate a new RSA key pair for JWT_PRIVATE_KEY_PATH, JWT_PUBLIC_KEY_PATH, JWT_PRIVATE_KEY_PASS_PHRASE? (y) | y        |
+      | Enter pass phrase to protect the keys:                                                                 | test1234 |
+      | Write these values to .env? (y)                                                                        | y        |
+    Then the companion's output will look like that:
+    """
+    It looks like you are missing some configuration (3 variables). I will help you to sort this out.
+    Let's fix this? (y)
+
+    [1/1] JWT
+
+    Generate a new RSA key pair for JWT_PRIVATE_KEY_PATH, JWT_PUBLIC_KEY_PATH, JWT_PRIVATE_KEY_PASS_PHRASE? (y)
+    Enter pass phrase to protect the keys:
+    Generating the RSA key pair...
+
+    JWT_PRIVATE_KEY_PATH: .build/companienv-behat-private.pem
+    JWT_PUBLIC_KEY_PATH: .build/companienv-behat-public.pem
+    JWT_PRIVATE_KEY_PASS_PHRASE: ****
+
+    Write these values to .env? (y)
+    3 variables written to .env.
+    """
+    And the file ".env" should contain:
+    """
+    JWT_PRIVATE_KEY_PATH=.build/companienv-behat-private.pem
+    JWT_PUBLIC_KEY_PATH=.build/companienv-behat-public.pem
+    JWT_PRIVATE_KEY_PASS_PHRASE=test1234
+    """

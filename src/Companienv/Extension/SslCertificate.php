@@ -30,9 +30,9 @@ class SslCertificate implements Extension
 
         if (!$companion->askConfirmation(
             sprintf(
-                'Variables %s represents an SSL certificate. Do you want to automatically generate them? (y) ',
+                'Generate a self-signed SSL certificate for %s? (y) ',
                 implode(
-                    ' and ',
+                    ', ',
                     array_map(
                         static fn(string $variable) => '<comment>' . $variable . '</comment>',
                         $attribute->getVariableNames()
@@ -54,7 +54,7 @@ class SslCertificate implements Extension
         $currentDomainName = (string)($companion->getDefinedVariablesHash()[$domainVariableName] ?? '');
         $defaultDomainName = $currentDomainName !== '' ? $currentDomainName : (string)$block->getVariable($domainVariableName)?->getValue();
         $domainName = $companion->ask(
-            'Enter the domain name for which to generate the self-signed SSL certificate: ' . ($defaultDomainName !== '' ? '(' . $defaultDomainName . ') ' : ''),
+            'Domain name of the SSL certificate: ' . ($defaultDomainName !== '' ? '(' . $defaultDomainName . ') ' : ''),
             $defaultDomainName
         );
         $privateKeyPath = (string)$block->getVariable($privateKeyVariableName)?->getValue();

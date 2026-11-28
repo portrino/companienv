@@ -16,8 +16,8 @@ Feature:
     And the file ".build/companienv-behat-server.crt" does not exist
     When I run the companion with the following answers:
       | Let's fix this? (y)                                                                                                  | y                 |
-      | Variables SSL_PRIVATE_KEY_PATH and SSL_CERTIFICATE_PATH and SSL_DOMAIN_NAME represents an SSL certificate. Do you want to automatically generate them? (y) | y |
-      | Enter the domain name for which to generate the self-signed SSL certificate: (example.ddev.site)                     | example.ddev.site |
+      | Generate a self-signed SSL certificate for SSL_PRIVATE_KEY_PATH, SSL_CERTIFICATE_PATH, SSL_DOMAIN_NAME? (y) | y |
+      | Domain name of the SSL certificate: (example.ddev.site) | example.ddev.site |
       | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """

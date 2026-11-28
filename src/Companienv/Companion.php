@@ -90,6 +90,10 @@ class Companion
                 if ($block->getAttribute('secret', $variable) !== null) {
                     $this->secretNames[$variable->getName()] = true;
                 }
+                // The third variable of an RSA key pair is its pass phrase.
+                if (($block->getAttribute('rsa-pair', $variable)?->getVariableNames()[2] ?? null) === $variable->getName()) {
+                    $this->secretNames[$variable->getName()] = true;
+                }
             }
         }
     }

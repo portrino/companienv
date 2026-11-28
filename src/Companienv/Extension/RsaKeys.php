@@ -30,9 +30,9 @@ class RsaKeys implements Extension
 
         if (!$companion->askConfirmation(
             sprintf(
-                'Variables %s represents an RSA public/private key. Do you want to automatically generate them? (y) ',
+                'Generate a new RSA key pair for %s? (y) ',
                 implode(
-                    ' and ',
+                    ', ',
                     array_map(
                         static fn(string $variable) => '<comment>' . $variable . '</comment>',
                         $attribute->getVariableNames()
