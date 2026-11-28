@@ -108,6 +108,11 @@ final class SecretTest extends TestCase
                 return $default;
             }
 
+            public function askNumber(string $question, string $default = '', ?int $min = null, ?int $max = null): string
+            {
+                return $default;
+            }
+
             public function writeln(array|string $messageOrMessages): void {}
         };
 

@@ -21,6 +21,11 @@ interface Interaction
     public function askWithSuggestions(string $question, array $suggestions, string $default = ''): string;
 
     /**
+     * Asks a whole number, optionally within min/max; it is required if there is no default.
+     */
+    public function askNumber(string $question, string $default = '', ?int $min = null, ?int $max = null): string;
+
+    /**
      * @param string|string[] $messageOrMessages
      */
     public function writeln(array|string $messageOrMessages): void;

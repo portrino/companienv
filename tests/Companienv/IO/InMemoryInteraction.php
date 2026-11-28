@@ -51,6 +51,11 @@ class InMemoryInteraction implements Interaction
         return $this->ask($question, $default);
     }
 
+    public function askNumber(string $question, string $default = '', ?int $min = null, ?int $max = null): string
+    {
+        return $this->ask($question, $default);
+    }
+
     public function writeln(array|string $messageOrMessages): void
     {
         if (!is_array($messageOrMessages)) {

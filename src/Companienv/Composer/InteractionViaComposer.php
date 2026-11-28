@@ -4,6 +4,7 @@ namespace Companienv\Composer;
 
 use Companienv\IO\InputOutputInteraction;
 use Companienv\IO\Interaction;
+use Companienv\IO\NumberValidator;
 use Composer\IO\IOInterface;
 
 class InteractionViaComposer implements Interaction
@@ -53,6 +54,21 @@ class InteractionViaComposer implements Interaction
         }
 
         return $this->ask($question, $default);
+    }
+
+    public function askNumber(string $question, string $default = '', ?int $min = null, ?int $max = null): string
+    {
+        if (!$this->io->isInteractive()) {
+            return $this->ask($question, $default);
+        }
+
+        return (string)$this->io->askAndValidate($question, static function (?string $answer) use ($min, $max): string {
+            if (($error = NumberValidator::error((string)$answer, $min, $max)) !== null) {
+                throw new \InvalidArgumentException($error);
+            }
+
+            return (string)$answer;
+        }, null, $default);
     }
 
     public function writeln(array|string $messageOrMessages): void

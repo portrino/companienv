@@ -10,6 +10,7 @@ use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Question\Question;
 
 use function Laravel\Prompts\confirm;
+use function Laravel\Prompts\number;
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\suggest;
 use function Laravel\Prompts\text;
@@ -89,6 +90,31 @@ class InputOutputInteraction implements Interaction
         $answer = (new QuestionHelper())->ask($this->input, $this->output, (new Question($question, $default))->setAutocompleterValues($suggestions));
 
         return (string)$answer;
+    }
+
+    public function askNumber(string $question, string $default = '', ?int $min = null, ?int $max = null): string
+    {
+        if ($this->usePrompts) {
+            return (string)number(
+                label: $this->label($question, $default),
+                default: $default,
+                required: $default === '',
+                validate: static fn(int|string $value): ?string => NumberValidator::error((string)$value, $min, $max),
+                hint: 'Use the arrow keys to count up or down.',
+                min: $min,
+                max: $max,
+            );
+        }
+
+        $question = (new Question($question, $default))->setValidator(static function (?string $answer) use ($min, $max): string {
+            if (($error = NumberValidator::error((string)$answer, $min, $max)) !== null) {
+                throw new \InvalidArgumentException($error);
+            }
+
+            return (string)$answer;
+        });
+
+        return (string)(new QuestionHelper())->ask($this->input, $this->output, $question);
     }
 
     /**

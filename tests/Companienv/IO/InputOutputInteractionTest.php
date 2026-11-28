@@ -42,6 +42,23 @@ final class InputOutputInteractionTest extends TestCase
         self::assertStringContainsString("  - Production\n  - Development/Local\n", $output->fetch());
     }
 
+    public function testAsksANumberAgainUntilItIsValid(): void
+    {
+        $output = new BufferedOutput();
+        $interaction = $this->interaction("abc\n0\n\n42\n", $output);
+
+        self::assertSame('42', $interaction->askNumber('DB_PORT ? ', '', 1, 65535));
+        $messages = $output->fetch();
+        self::assertStringContainsString('Must be a whole number.', $messages);
+        self::assertStringContainsString('Must be at least 1.', $messages);
+        self::assertStringContainsString('Required.', $messages);
+    }
+
+    public function testKeepsTheDefaultNumberOnEnter(): void
+    {
+        self::assertSame('3306', $this->interaction("\n")->askNumber('DB_PORT ? (3306) ', '3306', 1, 65535));
+    }
+
     public function testReturnsTheDefaultsWithoutListingSuggestionsWhenNotInteractive(): void
     {
         $output = new BufferedOutput();
@@ -51,6 +68,7 @@ final class InputOutputInteractionTest extends TestCase
         self::assertSame('root', $interaction->ask('DB_USER ? (root) ', 'root'));
         self::assertSame('', $interaction->askHidden('DB_PASSWORD ? (changeme) '));
         self::assertSame('Production', $interaction->askWithSuggestions('CONTEXT ? (Production) ', ['Production', 'Development/Local'], 'Production'));
+        self::assertSame('3306', $interaction->askNumber('DB_PORT ? (3306) ', '3306', 1, 65535));
         self::assertStringNotContainsString('Development/Local', $output->fetch());
     }
 

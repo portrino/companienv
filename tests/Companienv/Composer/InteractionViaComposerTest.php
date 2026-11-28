@@ -16,6 +16,7 @@ final class InteractionViaComposerTest extends TestCase
         self::assertSame('root', $interaction->ask('DB_USER ? (root) ', 'root'));
         self::assertSame('', $interaction->askHidden('DB_PASSWORD ? (changeme) '));
         self::assertSame('Production', $interaction->askWithSuggestions('CONTEXT ? (Production) ', ['Production', 'Development/Local'], 'Production'));
+        self::assertSame('3306', $interaction->askNumber('DB_PORT ? (3306) ', '3306', 1, 65535));
 
         $output = $io->getOutput();
         self::assertStringContainsString('Automatically returned "root" in non-interactive mode', $output);

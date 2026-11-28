@@ -155,6 +155,11 @@ class Companion
         return $this->interaction->askWithSuggestions($question, $suggestions, $default);
     }
 
+    public function askNumber(string $question, string $default = '', ?int $min = null, ?int $max = null): string
+    {
+        return $this->interaction->askNumber($question, $default, $min, $max);
+    }
+
     /**
      * @param string|string[] $messageOrMessages
      */

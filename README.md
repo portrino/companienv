@@ -119,6 +119,7 @@ AND_OTHER_VARIABLES=
 - [SSL certificate](#ssl-certificate-extension)
 - [Secret](#secret-extension)
 - [Choice](#choice-extension)
+- [Number](#number-extension)
 
 ### `only-if` extension
 
@@ -208,6 +209,18 @@ or `)` themselves.
 TYPO3_CONTEXT=Development/Local
 ```
 
+### `number` extension
+
+Asks a whole number, optionally within a range (`min max`). Invalid input is rejected and asked again; in a terminal
+the number can also be counted up or down with the arrow keys. Without a default the variable has to be entered.
+An invalid range or a default outside the range is reported before anything is asked, also in non-interactive mode.
+
+```yaml
+#+number(DB_PORT REDIS_PORT):(1 65535)
+DB_PORT=
+REDIS_PORT=6379
+```
+
 ## Your own extensions
 
 You can easily create and use your own extensions with Companienv. In order to do so, you'll have to start Companienv 
@@ -231,10 +244,11 @@ $application->run();
 - Values containing special characters are written in single quotes (`'it'"'"'s'` for a single quote), so they are
   stored exactly as entered.
 - The `Companienv\DotEnvEditor` classes have been removed, values are read with `symfony/dotenv` only.
-- `Companienv\IO\Interaction` has the new methods `askHidden()` and `askWithSuggestions()`, custom implementations
-  have to add them.
+- `Companienv\IO\Interaction` has the new methods `askHidden()`, `askWithSuggestions()` and `askNumber()`, custom
+  implementations have to add them.
 - Secrets have to be marked with the new [`secret` extension](#secret-extension) to be asked without echoing them.
-- Values can be suggested with the new [`choice` extension](#choice-extension).
+- Values can be suggested with the new [`choice` extension](#choice-extension), numbers validated with the new
+  [`number` extension](#number-extension).
 - Attributes with several mappings, e.g. `#+only-if(FOO):(BAR=true BAZ=true)`, now keep all of them instead of only
   the last one.
 - Each block title shows the progress, e.g. `[2/5] Database`.

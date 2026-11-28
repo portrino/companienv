@@ -69,8 +69,8 @@ class Parser
 
         $labels = [];
         if (isset($matches[5])) {
-            // "choice" lists plain values, all other attributes map variables to values (VAR=value).
-            $labels = $matches[1] === 'choice'
+            // "choice" and "number" list plain values, all other attributes map variables to values (VAR=value).
+            $labels = in_array($matches[1], ['choice', 'number'], true)
                 ? array_values(array_filter(explode(' ', $matches[5]), static fn(string $option): bool => $option !== ''))
                 : $this->dotEnvMappingToKeyBasedMapping($matches[5]);
         }
