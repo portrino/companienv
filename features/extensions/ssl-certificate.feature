@@ -18,6 +18,7 @@ Feature:
       | Let's fix this? (y)                                                                                                  | y                 |
       | Variables SSL_PRIVATE_KEY_PATH and SSL_CERTIFICATE_PATH and SSL_DOMAIN_NAME represents an SSL certificate. Do you want to automatically generate them? (y) | y |
       | Enter the domain name for which to generate the self-signed SSL certificate: (example.ddev.site)                     | example.ddev.site |
+      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     SSL_PRIVATE_KEY_PATH=.build/companienv-behat-server.key

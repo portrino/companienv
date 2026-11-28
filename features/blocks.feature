@@ -12,6 +12,7 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
+      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
@@ -20,6 +21,11 @@ Feature:
     [1/1] Something
 
     MY_VARIABLE ? (default-value)
+
+    MY_VARIABLE: my-value
+
+    Write these values to .env? (y)
+    1 variables written to .env.
     """
 
   Scenario: Displays the block description
@@ -32,6 +38,7 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
+      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
@@ -41,6 +48,11 @@ Feature:
     With more details, so it's clearer to the user...
 
     MY_VARIABLE ? (default-value)
+
+    MY_VARIABLE: my-value
+
+    Write these values to .env? (y)
+    1 variables written to .env.
     """
 
   Scenario: Displays the block description (multiline)
@@ -54,6 +66,7 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
+      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
@@ -63,6 +76,11 @@ Feature:
     With more details, so it's clearer to the user and even with extra lines
 
     MY_VARIABLE ? (default-value)
+
+    MY_VARIABLE: my-value
+
+    Write these values to .env? (y)
+    1 variables written to .env.
     """
 
   Scenario: I ignores the commented variables
@@ -75,6 +93,7 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
+      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
@@ -83,6 +102,11 @@ Feature:
     [1/1] Something
 
     MY_VARIABLE ? (default-value)
+
+    MY_VARIABLE: my-value
+
+    Write these values to .env? (y)
+    1 variables written to .env.
     """
 
   Scenario: We do not require a block
@@ -93,12 +117,18 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)           | y        |
       | MY_VARIABLE ? (default-value) | my-value |
+      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
     Let's fix this? (y)
 
     MY_VARIABLE ? (default-value)
+
+    MY_VARIABLE: my-value
+
+    Write these values to .env? (y)
+    1 variables written to .env.
     """
 
   Scenario: It uses the package name from Symfony's blocks
@@ -124,6 +154,7 @@ Feature:
       | APP_ENV ? (dev) | my-value |
       | APP_SECRET ? (e84c863b4b602b0907db13261d7d4851) | e84c863b4b602b0907db13261d7d4851 |
       | ENQUEUE_DSN ? (something) | something |
+      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (3 variables). I will help you to sort this out.
@@ -137,4 +168,11 @@ Feature:
     [2/2] > sroze/enqueue-bridge
 
     ENQUEUE_DSN ? (something)
+
+    APP_ENV: my-value
+    APP_SECRET: e84c863b4b602b0907db13261d7d4851
+    ENQUEUE_DSN: something
+
+    Write these values to .env? (y)
+    3 variables written to .env.
     """

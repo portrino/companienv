@@ -18,6 +18,7 @@ Feature:
       | GOOGLE_CLOUD_AUDIT_ENABLED ? (false)                                                      | true                                      |
       | GOOGLE_CLOUD_AUDIT_LOG_PROJECT_ID ?                                                       | project-id                                |
       | GOOGLE_CLOUD_AUDIT_LOG_SERVICE_ACCOUNT_PATH ? (/runtime/keys/google-cloud-audit-log.json) | /runtime/keys/google-cloud-audit-log.json |
+      | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     GOOGLE_CLOUD_AUDIT_ENABLED=true
@@ -39,6 +40,7 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)                  | y     |
       | GOOGLE_CLOUD_AUDIT_ENABLED ? (false) | false |
+      | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     GOOGLE_CLOUD_AUDIT_ENABLED=false

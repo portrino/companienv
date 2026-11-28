@@ -34,6 +34,12 @@ interface Interaction
     public function section(string $title, string $description): void;
 
     /**
+     * @param list<string>       $headers
+     * @param list<list<string>> $rows
+     */
+    public function table(array $headers, array $rows): void;
+
+    /**
      * Runs a longer task (e.g. generating keys) while showing the message.
      *
      * @param \Closure(): void $task

@@ -51,6 +51,16 @@ final class InputOutputInteractionTest extends TestCase
         self::assertStringContainsString('The file "/does/not/exist" does not exist.', $output->fetch());
     }
 
+    public function testRendersTheSummaryAsTable(): void
+    {
+        $output = new BufferedOutput();
+        $this->interaction('', $output)->table(['Variable', 'Value'], [['DB_USER', 'root'], ['DB_PASSWORD', '****']]);
+
+        $table = $output->fetch();
+        self::assertMatchesRegularExpression('/\\|\\s*Variable\\s*\\|\\s*Value\\s*\\|/', $table);
+        self::assertMatchesRegularExpression('/\\|\\s*DB_PASSWORD\\s*\\|\\s*\\*\\*\\*\\*\\s*\\|/', $table);
+    }
+
     public function testUsesTheGivenConfirmationDefault(): void
     {
         $interaction = $this->interaction("\n\ny\n");

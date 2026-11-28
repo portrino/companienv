@@ -253,14 +253,17 @@ $application->run();
 
 ## Upgrading to the next major version
 
+- The entered values are no longer written one by one: at the end, Companienv shows a summary of all values (secrets
+  masked) and writes them at once after the confirmation. Aborting the wizard (e.g. with ctrl+c) writes nothing.
+  Files created by extensions, such as generated keys, are still created right away.
 - Existing lines of the `.env` file are no longer reformatted: only the entry of the variable being set is changed or
   appended, and the result is verified with `symfony/dotenv` before it is written.
 - Values containing special characters are written in single quotes (`'it'"'"'s'` for a single quote), so they are
   stored exactly as entered.
 - The `Companienv\DotEnvEditor` classes have been removed, values are read with `symfony/dotenv` only.
 - `Companienv\IO\Interaction` has the new methods `askHidden()`, `askWithSuggestions()` and `askNumber()`,
-  `askConfirmation()` got a `$default` and `ask()` a `$validator` parameter, and there are the new methods `section()`
-  and `spin()`; custom implementations have to add them.
+  `askConfirmation()` got a `$default` and `ask()` a `$validator` parameter, and there are the new methods `section()`,
+  `table()` and `spin()`; custom implementations have to add them.
 - Secrets have to be marked with the new [`secret` extension](#secret-extension) to be asked without echoing them.
 - Values can be suggested with the new [`choice` extension](#choice-extension), numbers validated with the new
   [`number` extension](#number-extension), flags asked as yes/no with the new [`boolean` extension](#boolean-extension).

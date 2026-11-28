@@ -14,6 +14,7 @@ Feature:
       | Let's fix this? (y)     | y                        |
       | DB_PASSWORD ?           | A*fv5~KB4m#2Z$_!2iTpn]Wm |
       | DB_PASSWORD (repeat) ?  | A*fv5~KB4m#2Z$_!2iTpn]Wm |
+      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     DB_PASSWORD='A*fv5~KB4m#2Z$_!2iTpn]Wm'
@@ -31,6 +32,7 @@ Feature:
       | Let's fix this? (y)      | y    |
       | DB_USER ? (root)         | root |
       | DB_PASSWORD ? (changeme) |      |
+      | Write these values to .env? (y) | y |
     Then the companion's output will look like that:
     """
     It looks like you are missing some configuration (2 variables). I will help you to sort this out.
@@ -40,6 +42,12 @@ Feature:
 
     DB_USER ? (root)
     DB_PASSWORD ? (changeme)
+
+    DB_USER: root
+    DB_PASSWORD: ****
+
+    Write these values to .env? (y)
+    2 variables written to .env.
     """
     And the file ".env" should contain:
     """

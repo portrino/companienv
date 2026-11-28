@@ -4,6 +4,7 @@ namespace Companienv\IO;
 
 use Laravel\Prompts\Prompt;
 use Symfony\Component\Console\Helper\QuestionHelper;
+use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
@@ -16,6 +17,7 @@ use function Laravel\Prompts\number;
 use function Laravel\Prompts\password;
 use function Laravel\Prompts\spin;
 use function Laravel\Prompts\suggest;
+use function Laravel\Prompts\table;
 use function Laravel\Prompts\text;
 
 /**
@@ -175,6 +177,30 @@ class InputOutputInteraction implements Interaction
             ...($description !== '' ? [$description] : []),
             '',
         ];
+    }
+
+    public function table(array $headers, array $rows): void
+    {
+        if ($this->usePrompts) {
+            table($headers, $rows);
+
+            return;
+        }
+
+        $this->writeln('');
+        (new Table($this->output))->setHeaders($headers)->setRows($rows)->render();
+    }
+
+    /**
+     * The plain-text table used where no table can be rendered, e.g. "DB_USER: root".
+     *
+     * @param list<list<string>> $rows
+     *
+     * @return list<string>
+     */
+    public static function tableLines(array $rows): array
+    {
+        return ['', ...array_map(static fn(array $row): string => implode(': ', $row), $rows), ''];
     }
 
     public function spin(string $message, \Closure $task): void

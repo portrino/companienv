@@ -74,6 +74,11 @@ class InteractionViaComposer implements Interaction
         $this->writeln(InputOutputInteraction::sectionLines($title, $description));
     }
 
+    public function table(array $headers, array $rows): void
+    {
+        $this->writeln(InputOutputInteraction::tableLines($rows));
+    }
+
     public function spin(string $message, \Closure $task): void
     {
         $this->writeln($message);

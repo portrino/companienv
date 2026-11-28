@@ -27,6 +27,7 @@ Feature:
       | Let's fix this? (y) | y     |
       | A_NEW_VARIABLE ?    | value |
       | OTHER_VARIABLE ?    | other |
+      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     SINGLE_QUOTED='pa#ss word'
@@ -59,6 +60,7 @@ Feature:
       | Let's fix this? (y) | y     |
       | A_NEW_VARIABLE ?    | value |
       | OTHER_VARIABLE ?    | other |
+      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     NAMESPACE='App\Kernel'
@@ -80,6 +82,7 @@ Feature:
       | PASSWORD ?          | it's#s3cr\et |
       | NAMESPACE ?         | App\Kernel   |
       | OTHER_VARIABLE ?    | other        |
+      | Write these values to .env? (y) | y |
     Then the variable "PASSWORD" in ".env" should be "it's#s3cr\et"
     And the variable "NAMESPACE" in ".env" should be "App\Kernel"
 
@@ -94,6 +97,7 @@ Feature:
       | Let's fix this? (y) | y                        |
       | DB_PASSWORD ?       | A*fv5~KB4m#2Z$_!2iTpn]Wm |
       | DB_USER ?           | y="7'\n                  |
+      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     DB_PASSWORD='A*fv5~KB4m#2Z$_!2iTpn]Wm'
@@ -119,6 +123,7 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y) | y     |
       | A_NEW_VARIABLE ?    | value |
+      | Write these values to .env? (y) | y |
     Then the file ".env" should contain:
     """
     CERTIFICATE="-----BEGIN-----

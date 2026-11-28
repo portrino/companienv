@@ -17,6 +17,7 @@ Feature:
     When I run the companion with the following answers:
       | Let's fix this? (y)                                                            | y                      |
       | GITHUB_INTEGRATION_PRIVATE_KEY_PATH: What is the path of your downloaded file? | /tmp/file-to-propagate |
+      | Write these values to .env? (y) | y |
     And the file ".env" should contain:
     """
     GITHUB_INTEGRATION_PRIVATE_KEY_PATH=/tmp/github.pem
@@ -55,5 +56,6 @@ Feature:
     When I run the companion expecting a failure with the following answers:
       | Let's fix this? (y)                                                            | y                      |
       | GITHUB_INTEGRATION_PRIVATE_KEY_PATH: What is the path of your downloaded file? | /tmp/does-not-exist    |
+      | Write these values to .env? (y) | y |
     Then the companion should have failed with "/tmp/does-not-exist"
     And the companion should have failed with "does not exist"

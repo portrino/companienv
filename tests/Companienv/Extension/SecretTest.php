@@ -115,6 +115,8 @@ final class SecretTest extends TestCase
 
             public function section(string $title, string $description): void {}
 
+            public function table(array $headers, array $rows): void {}
+
             public function spin(string $message, \Closure $task): void
             {
                 $task();
