@@ -32,6 +32,26 @@ class FeatureContext implements Context
     }
 
     /**
+     * @Given the file :path does not exist
+     */
+    public function theFileDoesNotExist($path)
+    {
+        if ($this->fileSystem->exists($path)) {
+            $this->fileSystem->delete($path);
+        }
+    }
+
+    /**
+     * @Then the file :path should exist
+     */
+    public function theFileShouldExist($path)
+    {
+        if (!$this->fileSystem->exists($path)) {
+            throw new \RuntimeException(sprintf('The file "%s" does not exist', $path));
+        }
+    }
+
+    /**
      * @When I run the companion with the following answers:
      * @When I run the companion
      */

@@ -48,15 +48,21 @@ class SslCertificate implements Extension
             return null;
         }
 
-        $domainName = $companion->ask('Enter the domain name for which to generate the self-signed SSL certificate: ');
         $privateKeyVariableName = $attribute->getVariableNames()[0];
         $certificateVariableName = $attribute->getVariableNames()[1];
+        $domainVariableName = $attribute->getVariableNames()[2];
+        $currentDomainName = (string)($companion->getDefinedVariablesHash()[$domainVariableName] ?? '');
+        $defaultDomainName = $currentDomainName !== '' ? $currentDomainName : (string)$block->getVariable($domainVariableName)?->getValue();
+        $domainName = $companion->ask(
+            'Enter the domain name for which to generate the self-signed SSL certificate: ' . ($defaultDomainName !== '' ? '(' . $defaultDomainName . ') ' : ''),
+            $defaultDomainName
+        );
         $privateKeyPath = (string)$block->getVariable($privateKeyVariableName)?->getValue();
         $certificateKeyPath = (string)$block->getVariable($certificateVariableName)?->getValue();
 
         try {
             (new Process([
-                'openssl', 'req', '-x509', '-nodes', '-days', '3650', '-newkey', 'rsa:2048', '-keyout', $companion->getFileSystem()->realpath($privateKeyPath), '-out', $companion->getFileSystem()->realpath($certificateKeyPath), '-subj', '"/C=SS/ST=SS/L=SelfSignedCity/O=SelfSignedOrg/CN=' . $domainName . '"',
+                'openssl', 'req', '-x509', '-nodes', '-days', '3650', '-newkey', 'rsa:2048', '-keyout', $companion->getFileSystem()->realpath($privateKeyPath), '-out', $companion->getFileSystem()->realpath($certificateKeyPath), '-subj', '/C=SS/ST=SS/L=SelfSignedCity/O=SelfSignedOrg/CN=' . $domainName,
             ]))->mustRun();
         } catch (\Symfony\Component\Process\Exception\RuntimeException $e) {
             throw new \RuntimeException('Could not have generated the SSL certificate: ' . $e->getMessage(), $e->getCode(), $e);
@@ -64,7 +70,7 @@ class SslCertificate implements Extension
 
         $this->populatedVariables[$privateKeyVariableName] = $privateKeyPath;
         $this->populatedVariables[$certificateVariableName] = $certificateKeyPath;
-        $this->populatedVariables[$attribute->getVariableNames()[2]] = $domainName;
+        $this->populatedVariables[$domainVariableName] = $domainName;
 
         return $this->populatedVariables[$variable->getName()];
     }
