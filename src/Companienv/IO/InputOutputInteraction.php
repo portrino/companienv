@@ -5,6 +5,7 @@ namespace Companienv\IO;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Question\Question;
 
 class InputOutputInteraction implements Interaction
@@ -20,7 +21,7 @@ class InputOutputInteraction implements Interaction
 
     public function askConfirmation(string $question): bool
     {
-        return in_array(strtolower($this->ask($question, 'y')), ['y', 'yes'], true);
+        return (bool)(new QuestionHelper())->ask($this->input, $this->output, new ConfirmationQuestion($question, true));
     }
 
     public function ask(string $question, string $default = ''): string
@@ -32,6 +33,11 @@ class InputOutputInteraction implements Interaction
         }
 
         return $answer;
+    }
+
+    public function askHidden(string $question): string
+    {
+        return (string)(new QuestionHelper())->ask($this->input, $this->output, (new Question($question))->setHidden(true));
     }
 
     public function writeln(array|string $messageOrMessages): void

@@ -50,15 +50,20 @@ class Companion
             return;
         }
 
-        foreach ($this->reference->getBlocks() as $block) {
-            $this->fillBlockGaps($block, $missingVariables);
+        $blocks = array_values(array_filter(
+            $this->reference->getBlocks(),
+            static fn(Block $block): bool => count($block->getVariablesInBlock($missingVariables)) > 0
+        ));
+        foreach ($blocks as $index => $block) {
+            $this->fillBlockGaps($block, $missingVariables, sprintf('[%d/%d] ', $index + 1, count($blocks)));
         }
     }
 
     /**
      * @param MissingVariable[] $missingVariables
+     * @param string $progress e.g. "[2/5] ", shown in front of the block title
      */
-    private function fillBlockGaps(Block $block, array $missingVariables): void
+    private function fillBlockGaps(Block $block, array $missingVariables, string $progress): void
     {
         $variablesInBlock = $block->getVariablesInBlock($missingVariables);
         if (count($variablesInBlock) === 0) {
@@ -68,7 +73,7 @@ class Companion
         if ($block->getTitle() !== '') {
             $this->interaction->writeln([
                 '',
-                '<info>' . $block->getTitle() . '</info>',
+                '<info>' . $progress . $block->getTitle() . '</info>',
             ]);
         }
 
@@ -135,6 +140,19 @@ class Companion
     public function ask(string $question, string $default = ''): string
     {
         return $this->interaction->ask($question, $default);
+    }
+
+    public function askHidden(string $question): string
+    {
+        return $this->interaction->askHidden($question);
+    }
+
+    /**
+     * @param string|string[] $messageOrMessages
+     */
+    public function writeln(array|string $messageOrMessages): void
+    {
+        $this->interaction->writeln($messageOrMessages);
     }
 
     public function getFileSystem(): FileSystem

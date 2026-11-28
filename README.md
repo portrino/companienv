@@ -117,6 +117,7 @@ AND_OTHER_VARIABLES=
 - [Propagate file](#file-to-propagate-extension)
 - [RSA keys](#rsa-pair-extension)
 - [SSL certificate](#ssl-certificate-extension)
+- [Secret](#secret-extension)
 
 ### `only-if` extension
 
@@ -168,6 +169,19 @@ SSL_CERTIFICATE_CERTIFICATE_PATH=/runtime/keys/server.crt
 SSL_CERTIFICATE_DOMAIN_NAME=
 ```
 
+### `secret` extension
+
+Asks the given variables without echoing the input, e.g. for passwords or API tokens. The default of the `.env.dist`
+(e.g. a dummy password) is displayed as usual, a current value from the `.env` file never (only `(****)`).
+A new value has to be entered twice; pressing enter keeps the displayed default or current value.
+Variables are only treated as secrets when they are marked explicitly, there is no detection by name.
+
+```yaml
+#+secret(DATABASE_PASSWORD API_TOKEN)
+DATABASE_PASSWORD=
+API_TOKEN=
+```
+
 ## Your own extensions
 
 You can easily create and use your own extensions with Companienv. In order to do so, you'll have to start Companienv 
@@ -183,6 +197,17 @@ $application->registerExtension(new class() implements Extension {
 });
 $application->run();
 ```
+
+## Upgrading to the next major version
+
+- Existing lines of the `.env` file are no longer reformatted: only the entry of the variable being set is changed or
+  appended, and the result is verified with `symfony/dotenv` before it is written.
+- Values containing special characters are written in single quotes (`'it'"'"'s'` for a single quote), so they are
+  stored exactly as entered.
+- The `Companienv\DotEnvEditor` classes have been removed, values are read with `symfony/dotenv` only.
+- `Companienv\IO\Interaction` has a new method `askHidden()`, custom implementations have to add it.
+- Secrets have to be marked with the new [`secret` extension](#secret-extension) to be asked without echoing them.
+- Each block title shows the progress, e.g. `[2/5] Database`.
 
 ## Acknowledgements & Credits
 

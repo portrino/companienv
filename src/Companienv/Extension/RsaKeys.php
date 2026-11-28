@@ -49,7 +49,7 @@ class RsaKeys implements Extension
         }
 
         $fileSystem = $companion->getFileSystem();
-        $passPhrase = $companion->ask('Enter pass phrase to protect the keys: ');
+        $passPhrase = $companion->askHidden('Enter pass phrase to protect the keys: ');
         $privateKeyVariableName = $attribute->getVariableNames()[0];
         $publicKeyVariableName = $attribute->getVariableNames()[1];
         $privateKeyPath = (string)$block->getVariable($privateKeyVariableName)?->getValue();

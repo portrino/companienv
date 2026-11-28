@@ -36,6 +36,15 @@ class InteractionViaComposer implements Interaction
         return $this->io->ask($question, $default);
     }
 
+    public function askHidden(string $question): string
+    {
+        if (!$this->io->isInteractive()) {
+            return '';
+        }
+
+        return (string)$this->io->askAndHideAnswer($question);
+    }
+
     public function writeln(array|string $messageOrMessages): void
     {
         $this->io->write($messageOrMessages);

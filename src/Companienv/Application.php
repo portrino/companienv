@@ -6,6 +6,7 @@ use Companienv\Extension\Chained;
 use Companienv\Extension\FileToPropagate;
 use Companienv\Extension\OnlyIf;
 use Companienv\Extension\RsaKeys;
+use Companienv\Extension\Secret;
 use Companienv\Extension\SslCertificate;
 use Companienv\Interaction\AskVariableValues;
 use Companienv\IO\FileSystem\NativePhpFileSystem;
@@ -89,6 +90,7 @@ class Application extends ConsoleApplication
             new SslCertificate(),
             new RsaKeys(),
             new FileToPropagate(),
+            new Secret(),
             new AskVariableValues(),
         ];
     }

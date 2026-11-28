@@ -41,6 +41,11 @@ class InMemoryInteraction implements Interaction
         ));
     }
 
+    public function askHidden(string $question): string
+    {
+        return $this->ask($question);
+    }
+
     public function writeln(array|string $messageOrMessages): void
     {
         if (!is_array($messageOrMessages)) {

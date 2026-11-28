@@ -17,7 +17,7 @@ Feature:
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
     Let's fix this? (y)
 
-    Something
+    [1/1] Something
 
     MY_VARIABLE ? (default-value)
     """
@@ -37,7 +37,7 @@ Feature:
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
     Let's fix this? (y)
 
-    Something
+    [1/1] Something
     With more details, so it's clearer to the user...
 
     MY_VARIABLE ? (default-value)
@@ -59,7 +59,7 @@ Feature:
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
     Let's fix this? (y)
 
-    Something
+    [1/1] Something
     With more details, so it's clearer to the user and even with extra lines
 
     MY_VARIABLE ? (default-value)
@@ -80,7 +80,7 @@ Feature:
     It looks like you are missing some configuration (1 variables). I will help you to sort this out.
     Let's fix this? (y)
 
-    Something
+    [1/1] Something
 
     MY_VARIABLE ? (default-value)
     """
@@ -129,12 +129,12 @@ Feature:
     It looks like you are missing some configuration (3 variables). I will help you to sort this out.
     Let's fix this? (y)
 
-    > symfony/framework-bundle
+    [1/2] > symfony/framework-bundle
 
     APP_ENV ? (dev)
     APP_SECRET ? (e84c863b4b602b0907db13261d7d4851)
 
-    > sroze/enqueue-bridge
+    [2/2] > sroze/enqueue-bridge
 
     ENQUEUE_DSN ? (something)
     """
