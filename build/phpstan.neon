@@ -12,9 +12,5 @@ parameters:
   level: 8
 
   paths:
-    - ../spec
     - ../src
     - ../tests
-
-  ignoreErrors:
-    - '#Class .* extends generic class PhpSpec\\ObjectBehavior but does not specify its types: TKey, TValue#'

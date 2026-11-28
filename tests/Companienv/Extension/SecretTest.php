@@ -1,64 +1,64 @@
 <?php
 
-namespace spec\Companienv\Extension;
+namespace Companienv\Extension;
 
 use Companienv\Companion;
 use Companienv\DotEnv\Attribute;
 use Companienv\DotEnv\Block;
 use Companienv\DotEnv\Variable;
-use Companienv\Extension\Chained;
 use Companienv\IO\FileSystem\NativePhpFileSystem;
 use Companienv\IO\Interaction;
-use PhpSpec\ObjectBehavior;
-use PhpSpec\Wrapper\Subject;
+use PHPUnit\Framework\TestCase;
 
-/**
- * @method Subject<string, mixed> getVariableValue(Companion $companion, Block $block, Variable $variable)
- */
-class SecretSpec extends ObjectBehavior
+final class SecretTest extends TestCase
 {
     private string $directory = '';
 
-    public function let(): void
+    protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir() . '/companienv-secret-spec-' . bin2hex(random_bytes(4));
+        $this->directory = sys_get_temp_dir() . '/companienv-secret-test-' . bin2hex(random_bytes(4));
         mkdir($this->directory);
         file_put_contents($this->directory . '/.env.dist', '');
     }
 
-    public function letGo(): void
+    protected function tearDown(): void
     {
         array_map('unlink', array_filter([$this->directory . '/.env.dist', $this->directory . '/.env'], 'is_file'));
         rmdir($this->directory);
     }
 
-    public function it_ignores_variables_without_the_secret_attribute(): void
+    public function testIgnoresVariablesWithoutTheSecretAttribute(): void
     {
         $variable = new Variable('DB_PASSWORD', '');
 
-        $this->getVariableValue($this->companion([]), new Block('Database', '', [$variable]), $variable)->shouldReturn(null);
+        self::assertNull((new Secret())->getVariableValue($this->companion([]), new Block('Database', '', [$variable]), $variable));
     }
 
-    public function it_asks_again_if_the_repetition_does_not_match(): void
+    public function testAsksAgainIfTheRepetitionDoesNotMatch(): void
     {
-        $this->getVariableValue($this->companion(['first', 'typo', 'second', 'second']), ...$this->secretBlock(''))->shouldReturn('second');
+        self::assertSame('second', (new Secret())->getVariableValue($this->companion(['first', 'typo', 'second', 'second']), ...$this->secretBlock('')));
     }
 
-    public function it_keeps_the_default_if_nothing_is_entered(): void
+    public function testShowsAndKeepsTheDefaultIfNothingIsEntered(): void
     {
-        $this->getVariableValue($this->companion(['']), ...$this->secretBlock('changeme'))->shouldReturn('changeme');
+        $companion = $this->companion([''], ['<comment>DB_PASSWORD</comment> ? (changeme) ']);
+
+        self::assertSame('changeme', (new Secret())->getVariableValue($companion, ...$this->secretBlock('changeme')));
     }
 
-    public function it_masks_a_current_value_and_keeps_it_if_nothing_is_entered(): void
+    public function testMasksACurrentValueAndKeepsItIfNothingIsEntered(): void
     {
         file_put_contents($this->directory . '/.env', "DB_PASSWORD='real-secret'\n");
+        $companion = $this->companion([''], ['<comment>DB_PASSWORD</comment> ? (****) ']);
 
-        $this->getVariableValue($this->companion([''], ['<comment>DB_PASSWORD</comment> ? (****) ']), ...$this->secretBlock('changeme'))->shouldReturn('real-secret');
+        self::assertSame('real-secret', (new Secret())->getVariableValue($companion, ...$this->secretBlock('changeme')));
     }
 
-    public function it_gives_up_after_three_mismatches(): void
+    public function testGivesUpAfterThreeMismatches(): void
     {
-        $this->shouldThrow(\RuntimeException::class)->during('getVariableValue', [$this->companion(['a', 'b', 'a', 'b', 'a', 'b']), ...$this->secretBlock('')]);
+        $this->expectException(\RuntimeException::class);
+
+        (new Secret())->getVariableValue($this->companion(['a', 'b', 'a', 'b', 'a', 'b']), ...$this->secretBlock(''));
     }
 
     /**
@@ -72,7 +72,7 @@ class SecretSpec extends ObjectBehavior
     }
 
     /**
-     * @param list<string> $hiddenAnswers answers returned one after another by askHidden()
+     * @param list<string> $hiddenAnswers     answers returned one after another by askHidden()
      * @param list<string> $expectedQuestions if given, askHidden() fails on any other question
      */
     private function companion(array $hiddenAnswers, array $expectedQuestions = []): Companion

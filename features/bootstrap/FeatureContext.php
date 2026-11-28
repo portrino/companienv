@@ -35,7 +35,7 @@ class FeatureContext implements Context
      * @When I run the companion with the following answers:
      * @When I run the companion
      */
-    public function iRunTheCompanionWithTheFollowingAnswers(TableNode $table = null)
+    public function iRunTheCompanionWithTheFollowingAnswers(?TableNode $table = null)
     {
         $this->companion = new Companion(
             $this->fileSystem,

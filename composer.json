@@ -29,10 +29,10 @@
     "composer/composer": "^2.0",
     "ergebnis/composer-normalize": "^2.43",
     "friendsofphp/php-cs-fixer": "^3.47",
-    "phpspec/phpspec": "^8.1",
     "phpstan/phpstan": "^2.0",
     "phpstan/phpstan-deprecation-rules": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
+    "phpunit/phpunit": "^12.5",
     "spaze/phpstan-disallowed-calls": "^4.0",
     "tomasvotruba/cognitive-complexity": "^1.0",
     "tomasvotruba/type-coverage": "^2.0",
@@ -76,7 +76,7 @@
       "@ci:php:stan"
     ],
     "ci:php:cs-fixer": "./.build/bin/php-cs-fixer fix --config ./build/php-cs-fixer.php -v --dry-run --using-cache no --diff",
-    "ci:php:lint": "find .*.php *.php spec src tests -name '*.php' -print0 | xargs -r -0 -n 1 -P 4 php -l",
+    "ci:php:lint": "find .*.php *.php src tests -name '*.php' -print0 | xargs -r -0 -n 1 -P 4 php -l",
     "ci:php:stan": "./.build/bin/phpstan analyse -c ./build/phpstan.neon --no-progress",
     "ci:static": [
       "@ci:composer:normalize",
@@ -85,9 +85,11 @@
       "@ci:php:stan"
     ],
     "ci:test": [
+      "@ci:test:unit",
       "@ci:test:behat"
     ],
     "ci:test:behat": "./.build/bin/behat --strict --stop-on-failure",
+    "ci:test:unit": "./.build/bin/phpunit -c ./build/phpunit.xml",
     "fix:php": [
       "@fix:php:cs",
       "@fix:php:sniff"
@@ -103,6 +105,7 @@
     "ci:php:stan": "Checks the PHP types using PHPStan.",
     "ci:static": "Runs all static code checks (syntax, style, types).",
     "ci:test": "Runs all tests.",
-    "ci:test:behat": "Runs the Behat tests."
+    "ci:test:behat": "Runs the Behat tests.",
+    "ci:test:unit": "Runs the PHPUnit tests."
   }
 }
